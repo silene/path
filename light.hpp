@@ -55,7 +55,7 @@ struct multidirectional: base {
 struct uniform: base {
   Spectrum::ptr sp;
 
-  uniform(Spectrum::ptr s): base(true, true), sp(s) {}
+  uniform(Spectrum::ptr s): base(false, true), sp(s) {}
 
   biased<ray> sample(vec const &, vec const &n) const;
   double pdf(vec const &, vec const &n, vec const &d) const;

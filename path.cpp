@@ -64,6 +64,7 @@ namespace Light {
 struct light_sampler {
   biased<std::pair<Light::ptr, Light::ray>> sample(Material::interaction const &from) {
     int nbl = Scene::lights.size();
+    if (nbl == 0) return { { NULL, {} }, 0. };
     std::uniform_int_distribution dis(0, nbl - 1);
     Light::ptr l = Scene::lights[dis(*rng)];
     auto [r, pdf] = l->sample(from.pos, from.normal);
@@ -72,6 +73,7 @@ struct light_sampler {
   }
 
   double pdf(Light::ptr l, Material::interaction const &from, vec const &dir) {
+    assert(!Scene::lights.empty());
     double p = l->pdf(from.pos, from.normal, dir);
     return p / Scene::lights.size();
   }
@@ -83,15 +85,20 @@ light_sampler lights;
 
 namespace Solver {
 
-std::vector<Light::ptr> distant_lights;
+std::vector<Light::ptr> surrounding_lights;
 
 void prepare_lights() {
   for (Light::ptr p: Scene::lights) {
-    if (p->surrounding) distant_lights.push_back(p);
+    if (p->surrounding) surrounding_lights.push_back(p);
     Light::spherical const *l = dynamic_cast<Light::spherical const *>(p);
     if (!l) continue;
     Scene::objects.push_back({ l->sph, new Material::emissive(l), NULL });
   }
+  // Uniform lights are better left out of sampling.
+  Scene::lights.erase(
+    std::partition(Scene::lights.begin(), Scene::lights.end(),
+      [](Light::ptr p) { return p->has_pdf || !p->surrounding; }),
+    Scene::lights.end());
 }
 
 void prepare() {
@@ -109,9 +116,9 @@ sampled_spectrum handle_light(sampled_wl const &wl, path_point const &pt, Light:
     return l->get_sp(pt.pt.pos, pt.inc, wl);
   assert(Settings::shadows == Settings::Weighted);
   // Lights without a pdf have already been fully processed.
-  if (!l->has_pdf) return { 0. };
+  if (!l->has_pdf && !l->surrounding) return { 0. };
   sampled_spectrum sp = l->get_sp(pt.pt.pos, pt.inc, wl);
-  if (sp.zero()) return sp;
+  if (sp.zero() || (!l->has_pdf && l->surrounding)) return sp;
   double l_pdf = Light::lights.pdf(l, pt.pt, pt.inc);
   double w = mis_weight(pt.pdf, l_pdf);
   return w * sp;
@@ -128,7 +135,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
     Geometry::full_contact co = Geometry::contact_finder(prev.pt.pos, prev.inc)(INFINITY);
     if (!co.obj) {
       if (Settings::shadows != Settings::Weighted && prev.already_illuminated) break;
-      for (Light::ptr l: distant_lights) {
+      for (Light::ptr l: surrounding_lights) {
         color += fact * handle_light(wl, prev, l);
       }
       break;
