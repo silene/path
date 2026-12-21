@@ -24,8 +24,9 @@ bool mesh::inside(vec const &) const {
   assert(false);
 }
 
-mesh::mesh(char const *name, bool b1, bool b2)
-  : inv_normal(b1), auto_normal(b2) {
+file_mesh::file_mesh(char const *name, bool inv_n, bool auto_n)
+  : mesh(inv_n)
+{
   std::ifstream file(name);
   //double ymin = INFINITY;
   bool has_n = false, has_uv = false;
@@ -88,12 +89,13 @@ mesh::mesh(char const *name, bool b1, bool b2)
   if (!has_uv) facets_uv.clear();
   if (!has_n) {
     facets_n.clear();
-    if (auto_normal) generate_normal();
-  } else auto_normal = false;
+    if (auto_n) generate_normal();
+  }
 }
 
 void mesh::generate_normal() {
   assert(normals.empty());
+  trivial_fn = true;
   normals.resize(vertices.size(), vec { 0., 0., 0. });
   for (auto const &f: facets) {
     vec const &p0 = vertices[f[0]], &p1 = vertices[f[1]], &p2 = vertices[f[2]];
@@ -135,7 +137,7 @@ double mesh::distance(vec const &pos, vec const &dir, contact &co, int data) con
 
 vec mesh::snormal(contact const &co) const {
   std::array<int, 3> idx;
-  if (auto_normal) {
+  if (trivial_fn) {
     idx = facets[co.data];
   } else if (!facets_n.empty()) {
     idx = facets_n[co.data];
@@ -149,15 +151,43 @@ vec mesh::snormal(contact const &co) const {
 }
 
 point2 mesh::uv(contact const &co) const {
-  if (facets_uv.empty()) return { 0., 0. };
-  std::array<int, 3> const &ft = facets_uv[co.data];
-  int i0 = ft[0], i1 = ft[1], i2 = ft[2];
-  if (i0 < 0 || i1 < 0 || i2 < 0) return { 0., 0. };
-  point2 const &t0 = textures[i0], &t1 = textures[i1], &t2 = textures[i2];
+  std::array<int, 3> idx;
+  if (trivial_fuv) {
+    idx = facets[co.data];
+  } else if (!facets_uv.empty()) {
+    idx = facets_uv[co.data];
+    if (idx[0] < 0 || idx[1] < 0 || idx[2] < 0) return { 0., 0. };
+  } else
+    return { 0., 0. };
+  point2 const &t0 = textures[idx[0]], &t1 = textures[idx[1]], &t2 = textures[idx[2]];
   auto [u, v] = co.uv;
   return {
     std::clamp((1 - u - v) * t0[0] + u * t1[0] + v * t2[0], 0., 1.),
     std::clamp((1 - u - v) * t0[1] + u * t1[1] + v * t2[1], 0., 1.) };
+}
+
+square_mesh::square_mesh(std::function<double(double, double)> const &f, int n, bool inv_n, bool auto_n)
+  : mesh(inv_n)
+{
+  vertices.reserve((n + 1) * (n + 1));
+  facets.reserve(n * n * 2);
+  textures.reserve((n + 1) * (n + 1));
+  for (int i = 0; i <= n; ++i) {
+    for (int j = 0; j <= n; ++j) {
+      double ii = (double)i / n, jj = (double)j / n;
+      vertices.push_back({ ii - 0.5, f(ii, jj), jj - 0.5 });
+      textures.push_back({ ii, jj });
+    }
+  }
+  for (int i = 0; i < n; ++i) {
+    for (int j = 0; j < n; ++j) {
+      int k = i * (n + 1) + j;
+      facets.push_back({ k, k + 1, k + n + 1 });
+      facets.push_back({ k + 1, k + n + 2, k + n + 1 });
+    }
+  }
+  if (auto_n) generate_normal();
+  trivial_fuv = true;
 }
 
 }
