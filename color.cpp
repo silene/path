@@ -168,23 +168,23 @@ int const palette::compact_sp[scale][scale] = {
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0, 0x3c003003, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0, 0x3b003403, 0x3a403003, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3c003c07, 0x3f00340f, 0x3f00740b, 0x3f407007, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3d002c0f, 0x3f403c0e, 0x3f807c0b, 0x3ec0fc07, 0x3e41f407, 0x3e00c003, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3d00180f, 0x3e007d07, 0x3f40bd07, 0x3d01fd07, 0x3f51bc0f, 0x3ed1f40f, 0x3e11d001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0x3d000c07, 0x3e002d03, 0x3d803d0f, 0x3e40fe0f, 0x3f90bd0f, 0x3fd1fd0f, 0x3f93f907, 0x3fd7f80f, 0x3f4be003, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3c003e0b, 0x3f402c1f, 0x3f40fe1f, 0x3f81fd4f, 0x3fa1fd1f, 0x3f97fd1f, 0x3fdffd0f, 0x3fffbc0f, 0x3ff7d005, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0x3000040b, 0x3d002e0f, 0x39007d2f, 0x3f80bd57, 0x3f42fe5f, 0x3fd5fd5f, 0x3fe7fd5f, 0x3ffffe1f, 0x3fffe517, 0x3fef580f, 0x3ffdc007, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3d002f0b, 0x3d407f4b, 0x3f80fe6f, 0x3e94ff5f, 0x3f97ff6f, 0x3fdffe9f, 0x3fffb96f, 0x3fffd52f, 0x3ffe541f, 0x3fbd140f, 0x3f7d4007, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3f001f03, 0x3f803e5f, 0x3d50ffaf, 0x3f55ffdb, 0x3fdbffef, 0x3ffffbbf, 0x3fff9d7f, 0x3fff555f, 0x3ffe451f, 0x3ffd101f, 0x3fac040b, 0x3ffd0001, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3d001f13, 0x3f007faf, 0x3f50ffff, 0x3fd5bfff, 0x3fedbfff, 0x3fffdbff, 0x3fff55bb, 0x3ffd455f, 0x3ffe045f, 0x3fec041f, 0x3ffc0103, 0x3fe4000f, 0x3f500001, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3e000e17, 0x3f007fff, 0x3f607fff, 0x3fd56fff, 0x3ff65fff, 0x3ffe57ff, 0x3ffd467f, 0x3ffe019f, 0x3ff9005f, 0x3ffc002f, 0x37400004, 0x3090000a, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0x3d000f4b, 0x3f802fef, 0x3fd05fff, 0x3fd51fff, 0x3fe91bff, 0x3fbe07ff, 0x3ffd037f, 0x3ffc016f, 0x3fb4002f, 0x3df0001f, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0, 0x3f801fff, 0x3f601bff, 0x3fa417ff, 0x3ef507ff, 0x3ffc03ef, 0x3ff800bf, 0x3fe00027, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0, 0x3f400bbf, 0x3f4407ff, 0x3df007ff, 0x3fe401ff, 0x3b70007b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
-  { 0, 0, 0, 0x390005ff, 0x3f5002ff, 0x399000bb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
   { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0, 0x3400, 0x403000, 0x30007000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x3c00, 0x3f003801, 0x3c007800, 0x3c00b400, 0x3e00f000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x2c07, 0x3c403c08, 0xbc0b, 0x3f40fc02, 0x31c0f400, 0x3d41f000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x2001c07, 0x2402c0f, 0xfd00, 0x3c00f500, 0x30c1fc0c, 0x3003f800, 0x3f43f000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0xc000c03, 0x3d03, 0x3e403d03, 0x3000fe00, 0x3d01bd0d, 0x3042fd08, 0x3f03f500, 0x3f4bfc00, 0x3c8bf000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0xc0b, 0x2d0b, 0x7e03, 0x3000ff00, 0xf50fe0f, 0x3fe0f, 0x3d47fc40, 0x3c8ffd00, 0x3dbffc04, 0x3dfff000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x1d07, 0x7f03, 0x3000ff10, 0x3f41fe40, 0x3c83fe40, 0x30cbff0f, 0x3faffe0f, 0x3fffec1b, 0xcffcc07, 0x3fafc000, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x2e0f, 0xf403f0f, 0xff2f, 0x3002ff50, 0x3e07ff50, 0x3c8fff28, 0x3ffffd38, 0xfffe454, 0xfffd044, 0xfffc010, 0x3cbf4000, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x3e000d08, 0x3f003e29, 0x100ff6f, 0xf02ff73, 0x3d17ff7c, 0x2afff9b, 0x3ffff4d0, 0x3dffd13c, 0xfffc030, 0x3ff101f, 0x3fe040f, 0x3fe0000, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x1f0f, 0x3e003e84, 0x3040ffdb, 0x3003fffb, 0x3f1bfffc, 0xfffaff, 0x3fffd5b0, 0xfffc0a0, 0x3f7f403c, 0x3cbf0022, 0x3fe0014, 0x3ccc000f, 0x3fc0000, 0, 0, 0, 0, 0, 0, },
+  { 0, 0x3c000f00, 0x3f9b, 0x100fbff, 0x1227ffb, 0x12b3ffb, 0x1bfcfff, 0x3fffc1f4, 0xfff417c, 0x3ff006d, 0x3ebd0027, 0x36c0012, 0, 0x3ff00008, 0, 0, 0, 0, 0, 0, },
+  { 0, 0xb03, 0x3feb, 0x3f443ff0, 0xb43fff, 0xfb34ffc, 0x3fbf0ff3, 0x2ff41ff, 0x3ff00bc, 0x3dbc014f, 0xfc002f, 0x3c50000f, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0, 0x2fff, 0x811ff7, 0xf884fff, 0x790fff, 0x12bd07e4, 0xbd01bf, 0x3ebc007b, 0xb4002c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0, 0x8000faf, 0x30440ff3, 0x3f8507f9, 0x37807fc, 0xfc02ff, 0x2f4007c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0, 0x4000318, 0x25007f7, 0x73003e8, 0x3f3000dd, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
+  { 0, 0, 0, 0x3d4000d0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, },
 };
 
 double palette::factors[scale][scale];
@@ -232,6 +232,8 @@ sampled_spectrum palette::get(double x, double y, sampled_wl const &wl) {
     geti(xi, yi, wl), geti(xj, yi, wl),
     geti(xi, yj, wl), geti(xj, yj, wl)
   };
+  // Above the no-blue line (x + y == 1), no spectrum exists, so invent it.
+  if (xi == yi) sp[1] = 0.5 * (sp[0] + sp[3]);
   sampled_spectrum pi = (1. - xf) * sp[0] + xf * sp[1];
   sampled_spectrum pj = (1. - xf) * sp[2] + xf * sp[3];
   sampled_spectrum s = (1. - yf) * pi + yf * pj;

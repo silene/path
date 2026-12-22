@@ -21,7 +21,7 @@ Spectrum::full_spectrum blackbody(int temp) {
 
 int main() {
   int const w = 400, s = 15, g = 20;
-  Spectrum::full_spectrum white = blackbody(5800);
+  Spectrum::full_spectrum white = blackbody(6500);
   Image::buffer img(w, w);
   for (int y = 0; y < w; ++y) {
     for (int x = 0; x <= y; ++x) {
@@ -40,12 +40,14 @@ int main() {
     Spectrum::full_spectrum sp;
     for (int j = 0; j < Spectrum::nb_wl; ++j) {
       int k = j * s / Spectrum::nb_wl;
-      sp[j] = (k == i) ? 1. : 0.;
+      sp[j] = (k == i) ? white[j] : 0.;
     }
     xyz[i] = Spectrum::toXYZ(sp);
   }
-  std::array<int, g * g> grid;
-  grid.fill(0);
+  std::array<int, g * g> palette;
+  std::array<double, g * g> scores;
+  palette.fill(0);
+  scores.fill(0.);
   for (int i = 1; i < (1 << (2 * s)); ++i) {
     vec c { 0., 0., 0. };
     for (int j = 0; j < s; ++j) {
@@ -53,24 +55,22 @@ int main() {
     }
     double cc = g / (c[0] + c[1] + c[2]);
     double xx = c[0] * cc, yy = c[1] * cc;
-    int x = xx + 0.5, y = yy + 0.5;
-    if (std::abs(x - xx) > 0.1 || std::abs(y - yy) > 0.1) continue;
+    int x = xx, y = yy;
     assert(0 <= x && x < g && 0 <= y && y < g);
-    int &v = grid[y * g + x];
-    int ni = 0, nv = 0;
+    double ni = - sqrt((x + 0.5 - xx) * (x + 0.5 - xx) + (y + 0.5 - yy) * (y + 0.5 - yy));
     for (int j = 0; j < s; ++j) {
       int vi = 3 & (i >> (2 * j));
-      int vv = 3 & (v >> (2 * j));
-      ni += vi ? 3 + vi : 0;
-      nv += vv ? 3 + vv : 0;
+      ni += vi * xyz[j][1];
     }
-    if (ni > nv) v = i;
+    if (ni <= scores[y * g + x]) continue;
+    palette[y * g + x] = i;
+    scores[y * g + x] = ni;
   }
   std::cout << "int palette[" << g << "][" << g << "] = {\n" << std::showbase << std::hex;
   for (int y = g - 1; y >= 0; --y) {
     std::cout << "  { ";
     for (int x = 0; x < g; ++x) {
-      int i = grid[y * g + x];
+      int i = palette[y * g + x];
       std::cout << i << ", ";
       if (i == 0) continue;
       Spectrum::full_spectrum sp;

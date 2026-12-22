@@ -19,7 +19,7 @@ examples/%: examples/%.cpp $(addsuffix .o, $(FILES))
 	$(REMAKE) -r < $@.d
 	rm $@.d
 
-check: $(addprefix examples/, $(EXAMPLES))
+check: palette $(addprefix examples/, $(EXAMPLES))
 
 clean:
 	rm $(addsuffix .o, $(FILES))
