@@ -3,4 +3,5 @@
 *.ppm
 *.o
 examples/*
-!examples/*.hpp
+!examples/*.cpp
+!examples/*.jpg

@@ -4,6 +4,8 @@ REMAKE = remake
 
 FILES = base camera color debug geometry image light linalg material mesh path sampler solid sdf
 
+EXAMPLES = bunny dice spheres spot
+
 .PHONY: clean
 
 palette: palette.cpp
@@ -16,6 +18,8 @@ examples/%: examples/%.cpp $(addsuffix .o, $(FILES))
 	$(CXX) $(CXXFLAGS) -MMD -MT dummy -MF $@.d $< -c -o $@
 	$(REMAKE) -r < $@.d
 	rm $@.d
+
+check: $(addprefix examples/, $(EXAMPLES))
 
 clean:
 	rm $(addsuffix .o, $(FILES))
