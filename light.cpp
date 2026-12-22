@@ -83,14 +83,15 @@ sampled_spectrum uniform::get_sp(vec const &, vec const &, sampled_wl const &wl)
 environment::environment(Image::base const *i, double s, double a)
   : base(true, true), img(i), strength(s)
   , area(img->width * img->height * M_1_PI * 0.25)
-  , rot(Matrix::rotation({ 0., 1., 0. }, a)) {
+  , rot(Matrix::rotation({ 0., 1., 0. }, a))
+{
   if (Settings::shadows == Settings::None) return;
   std::vector<float> lum;
   lum.reserve(img->width * img->height);
   double sum = 0.;
   for (int y = 0; y < img->height; ++y) {
     for (int x = 0; x < img->width; ++x) {
-      double v = Color::RGBtoY | img->read(x, y);
+      double v = img->read(x, y)[1];
       sum += v;
       lum.push_back(v);
     }
@@ -125,7 +126,7 @@ sampled_spectrum environment::get_sp(vec const &, vec const &dir, sampled_wl con
   int x = std::min<int>(u * img->width, img->width - 1);
   int y = std::min<int>(v * img->height, img->height - 1);
   vec c = img->read(x, y);
-  sampled_spectrum s = strength * fromXYZ(Color::RGBtoXYZ * c, wl);
+  sampled_spectrum s = strength * fromXYZ(c, wl);
   return s;
 }
 

@@ -16,6 +16,10 @@ extern Matrix::mat XYZtoRGB;
 
 Vector::vec toXYZ(double wl);
 double toY(double wl);
+double sRtoR(double);
+double RtosR(double);
+Vector::vec sRGBtoRGB(Vector::vec const &c);
+Vector::vec RGBtosRGB(Vector::vec const &c);
 
 }
 

@@ -8,22 +8,34 @@
 
 namespace Image {
 
+enum wrap { CLAMP, WRAP };
+
 struct base {
   int width, height;
-  virtual Vector::vec read(int x, int y) const = 0;
+  bool inv_y, rgb;
+  wrap wrap_mode;
+  base(bool y, bool r, wrap w)
+    : width(0), height(0), inv_y(y), rgb(r), wrap_mode(w) {}
+  Vector::vec read(int x, int y) const;
+  virtual Vector::vec do_read(int x, int y) const = 0;
   ~base() = default;
 };
 
 struct ppm: base {
   std::string data;
-  ppm(char const *name);
-  Vector::vec read(int x, int y) const;
+  ppm(char const *name, wrap = CLAMP);
+  Vector::vec do_read(int x, int y) const;
 };
 
-struct pfm: base {
+struct plain: base {
   std::vector<float> data;
-  pfm(char const *name);
-  Vector::vec read(int x, int y) const;
+  plain(bool y, wrap w)
+    : base(y, false, w) {}
+  Vector::vec do_read(int x, int y) const;
+};
+
+struct pfm: plain {
+  pfm(char const *name, wrap = CLAMP);
 };
 
 struct buffer {

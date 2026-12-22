@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 
@@ -47,6 +48,24 @@ Matrix::mat XYZtoRGB = {
   -0.51516621, 1.4264081,   0.0887581,
   0.0052037,   -0.01440816, 1.00920446
 };
+
+double sRtoR(double x) {
+  if (x <= 0.04045) return x / 12.92;
+  return exp(2.4 * log((x + 0.055) / 1.055));
+}
+
+double RtosR(double x) {
+  if (x <= 0.0031308) return x * 12.92;
+  return exp(1/2.4 * log(x)) * 1.055 - 0.055;
+}
+
+vec sRGBtoRGB(vec const &c) {
+  return { sRtoR(c[0]), sRtoR(c[1]), sRtoR(c[2]) };
+}
+
+vec RGBtosRGB(vec const &c) {
+  return { RtosR(c[0]), RtosR(c[1]), RtosR(c[2]) };
+}
 
 }
 
@@ -191,7 +210,8 @@ palette::palette() {
 
 sampled_spectrum palette::geti(int x, int y, sampled_wl const &wl) {
   sampled_spectrum s;
-  assert(0 <= x && x < scale && 0 <= y && y < scale);
+  x = std::clamp(x, 0, scale - 1);
+  y = std::clamp(y, 0, scale - 1);
   int csp = compact_sp[y][x];
   double invc = (double)channels / (max_wl - min_wl);
   for (int i = 0; i < nb_s; ++i) {
@@ -203,9 +223,10 @@ sampled_spectrum palette::geti(int x, int y, sampled_wl const &wl) {
 }
 
 sampled_spectrum palette::get(double x, double y, sampled_wl const &wl) {
-  x = x * scale;
-  y = (1. - y) * scale;
-  int xi = x, yi = y, xj = xi + 1, yj = yi + 1;
+  x = x * scale - 0.5;
+  y = (1. - y) * scale - 0.5;
+  int xi = std::floor(x), yi = std::floor(y);
+  int xj = xi + 1, yj = yi + 1;
   double xf = x - xi, yf = y - yi;
   sampled_spectrum sp[4] = {
     geti(xi, yi, wl), geti(xj, yi, wl),
@@ -233,10 +254,20 @@ sampled_spectrum fromXYZ(vec const &c, sampled_wl const &wl) {
 }
 
 sampled_spectrum from_texture::sample(point2 const &uv, sampled_wl const &wl) const {
-  int x = std::min<int>(uv[0] * img->width, img->width - 1);
-  int y = std::min<int>((1 - uv[1]) * img->height, img->height - 1);
-  vec c = img->read(x, y);
-  return fromXYZ(Color::RGBtoXYZ * c, wl);
+  double x = uv[0] * img->width - 0.5;
+  double y = (img->inv_y ? uv[1] : 1. - uv[1]) * img->height - 0.5;
+  int xi = std::floor(x), yi = std::floor(y);
+  int xj = xi + 1, yj = yi + 1;
+  double xf = x - xi, yf = y - yi;
+  vec co[4] = {
+    img->read(xi, yi), img->read(xj, yi),
+    img->read(xi, yj), img->read(xj, yj)
+  };
+  vec ci = (1. - xf) * co[0] + xf * co[1];
+  vec cj = (1. - xf) * co[2] + xf * co[3];
+  vec c = (1. - yf) * ci + yf * cj;
+  if (img->rgb) c = Color::RGBtoXYZ * c;
+  return fromXYZ(c, wl);
 }
 
 }
