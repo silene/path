@@ -4,7 +4,6 @@
 #include <functional>
 #include <iostream>
 #include <random>
-#include <string>
 #include <syncstream>
 #include <thread>
 #include <vector>
@@ -46,9 +45,6 @@ void spawn(std::function<void(int)> const &f, int n) {
 }
 
 using Vector::vec;
-using Box::box;
-using Ball::ball;
-using Matrix::mat;
 using Spectrum::sampled_wl;
 using Spectrum::sampled_spectrum;
 
@@ -132,7 +128,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
   path_point prev { { pos }, dir, 0., false };
   for (int step = 0; step < Settings::max_steps; ++step) {
     ++dbg->rays;
-    Geometry::full_contact co = Geometry::contact_finder(prev.pt.pos, prev.inc)(INFINITY);
+    Geometry::full_contact co = Geometry::find_contact(prev.pt.pos, prev.inc, INFINITY);
     if (!co.obj) {
       if (Settings::shadows != Settings::Weighted && prev.already_illuminated) break;
       for (Light::ptr l: surrounding_lights) {
@@ -198,7 +194,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
       sampled_spectrum sp = l->get_sp(curr.pt.pos, r.dir, wl);
       if (sp.zero()) goto no_illumination;
       ++dbg->irays;
-      Geometry::full_contact co = Geometry::contact_finder(curr.pt.pos, r.dir)(r.dist);
+      Geometry::full_contact co = Geometry::find_contact(curr.pt.pos, r.dir, r.dist);
       if (co.obj && co.dist < r.dist) {
         Material::ptr mo = co.obj->material;
         if (mo->kind != Material::Emissive) goto no_illumination;
@@ -265,7 +261,7 @@ void integrator::pixel(int x, int y) {
     double t = dis(*rng);
     sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
     int wh = std::max(img.width, img.height);
-    auto [camp, camd] = Camera::camera->get((x + dx - img.width / 2) / wh, - (y + dy - img.height / 2) / wh);
+    auto [camp, camd] = Camera::camera->get((x + dx - img.width * 0.5) / wh, - (y + dy - img.height * 0.5) / wh);
     sampled_spectrum s = Solver::path(camp, camd, wl);
     Spectrum::add(sp, wl, s);
     for (int i = 0; i < Spectrum::nb_s; ++i)

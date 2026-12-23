@@ -2,23 +2,10 @@
 #include <vector>
 
 #include "base.hpp"
+#include "debug.hpp"
 #include "geometry.hpp"
 
 namespace Box {
-
-bool checker::operator()(box const &b, double dmax) const {
-  ++dbg->boxes;
-  float v1 = 0, v2 = dmax;
-  for (int i = 0; i < 3; ++i) {
-    float t1 = (b.p1[i] - pos[i]) * invdir[i];
-    float t2 = (b.p2[i] - pos[i]) * invdir[i];
-    if (t2 < t1) std::swap(t1, t2);
-    if (t1 > v1) v1 = t1;
-    if (t2 < v2) v2 = t2;
-    if (v2 < v1) return false;
-  }
-  return true;
-}
 
 box merge(vec const &v1, vec const &v2) {
   box b;
@@ -224,11 +211,33 @@ void print_splits(int si, int d) {
 }
 #endif
 
-contact_finder::contact_finder(vec const &p, vec const &d)
-  : pos(p), dir(d), checker(p, d) {}
+struct contact_helper {
+  vec pos, dir;
+  Vector::small spos, invdir;
+  full_contact co;
+  bool test_box(box const &b, double dmax) const;
+  bool scan_range(int ib, int ie);
+  bool scan_split(int sp);
+};
 
-bool contact_finder::check_range(int ib, int ie, full_contact &bco) const {
+bool contact_helper::test_box(box const &b, double dmax) const {
+  ++dbg->boxes;
+  float v1 = 0, v2 = dmax;
+  for (int i = 0; i < 3; ++i) {
+    if (!invdir[i]) continue;
+    float t1 = (b.p1[i] - spos[i]) * invdir[i];
+    float t2 = (b.p2[i] - spos[i]) * invdir[i];
+    if (t2 < t1) std::swap(t1, t2);
+    if (t1 > v1) v1 = t1;
+    if (t2 < v2) v2 = t2;
+    if (v2 < v1) return false;
+  }
+  return true;
+}
+
+bool contact_helper::scan_range(int ib, int ie) {
   bool res = false;
+  full_contact &bco = co;
   for (int i = ib; i < ie; ++i) {
     subobject const &o = subobjects[i];
     object const &obj = Scene::objects[o.obj];
@@ -262,25 +271,29 @@ bool contact_finder::check_range(int ib, int ie, full_contact &bco) const {
   return res;
 }
 
-bool contact_finder::check_split(int sp, full_contact &co) const {
+bool contact_helper::scan_split(int sp) {
   if (sp < 0) return false;
   split const &s = splits[sp];
-  if (!checker(s.bo, co.dist)) return false;
+  if (!test_box(s.bo, co.dist)) return false;
   if (s.axis < 0)
-    return check_range(s.left, s.right, co);
-  int sl = s.left, sr = s.right;
+    return scan_range(s.left, s.right);
+  int sl = s.left, sc = s.center, sr = s.right;
   if (dir[s.axis] < 0) { std::swap(sl, sr); }
-  bool bl = check_split(sl, co);
-  bool br = check_split(s.center, co);
+  bool bl = sl >= 0 && scan_split(sl);
+  bool bc = sc >= 0 && scan_split(sc);
   if (bl) return true;
-  return check_split(sr, co) | br;
+  bool br = sr >= 0 && scan_split(sr);
+  return bc | br;
 }
 
-full_contact contact_finder::operator()(double dmax) const {
-  full_contact co;
-  co.dist = dmax;
-  check_split(splits.size() - 1, co);
-  return co;
+full_contact find_contact(vec const &p, vec const &d, double dmax) {
+  contact_helper helper { p, d, p };
+  for (int i = 0; i < 3; ++i) {
+    helper.invdir[i] = d[i] ? 1. / d[i] : 0.;
+  }
+  helper.co.dist = dmax;
+  helper.scan_split(splits.size() - 1);
+  return helper.co;
 }
 
 }

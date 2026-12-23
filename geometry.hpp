@@ -3,7 +3,6 @@
 
 #include <cmath>
 
-#include "debug.hpp"
 #include "linalg.hpp"
 
 namespace Box {
@@ -17,14 +16,6 @@ box constexpr empty { { INFINITY, INFINITY, INFINITY }, { -INFINITY, -INFINITY, 
 box constexpr whole { { -INFINITY, -INFINITY, -INFINITY }, { INFINITY, INFINITY, INFINITY } };
 
 using Vector::vec;
-
-struct checker {
-  Vector::small pos, invdir;
-  checker(vec const &p, vec const &d)
-    : pos(p)
-  { for (int i = 0; i < 3; ++i) { invdir[i] = 1.f / d[i]; } }
-  bool operator()(box const &b, double dmax) const;
-};
 
 box merge(vec const &v1, vec const &v2);
 box merge(box const &b1, vec const &v);
@@ -101,14 +92,7 @@ struct full_contact {
   int data;
 };
 
-struct contact_finder {
-  vec pos, dir;
-  Box::checker checker;
-  contact_finder(vec const &p, vec const &d);
-  bool check_range(int ib, int ie, full_contact &) const;
-  bool check_split(int sp, full_contact &) const;
-  full_contact operator()(double dmax) const;
-};
+full_contact find_contact(vec const &p, vec const &d, double dmax);
 
 void prepare_bounds();
 

@@ -2,6 +2,7 @@
 #include <complex>
 
 #include "camera.hpp"
+#include "debug.hpp"
 #include "light.hpp"
 #include "material.hpp"
 #include "mesh.hpp"
