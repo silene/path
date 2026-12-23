@@ -4,7 +4,7 @@ REMAKE = remake
 
 FILES = base camera color debug geometry image light linalg material mesh path sampler solid sdf
 
-EXAMPLES = bunny dice spheres spot
+EXAMPLES = bunny dice julia spheres spot
 
 .PHONY: clean
 
