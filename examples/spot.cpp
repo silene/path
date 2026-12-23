@@ -20,10 +20,11 @@ namespace Scene {
 
 std::vector<Light::ptr> lights {
   new Light::directional {
-    new Spectrum::blackbody { 2.5, 5500 },
+    new Spectrum::blackbody { 2.2, 5500 },
     Vector::normalize({ -4., 4., -1. }) },
   new Light::uniform {
-    new Spectrum::blackbody { 0.6, 6500 } },
+    new Spectrum::xyY { 0.2, 0.25, 0.3 } },
+    //new Spectrum::blackbody { 0.2, 6500 } },
 };
 
 /***
@@ -34,7 +35,7 @@ std::vector<Light::ptr> lights {
 
 std::vector<object> objects {
   { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.25, 0.55, 0.4 } },
+    new Material::lambertian { new Spectrum::xyY { 0.32, 0.55, 0.1 } },
     NULL },
   { new Solid::file_mesh { "objs/spot.obj" },
       new Material::lambertian {

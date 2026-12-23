@@ -36,12 +36,12 @@ std::vector<Light::ptr> lights {
     new Spectrum::blackbody { 2.5, 5800 },
     Vector::normalize({ 1., 2., -1. }), 4.65e-3 },
   */
-  new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.8, 0.3 }
+  new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.4, 0.3 }
 };
 
 std::vector<object> objects {
   { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.38, 0.42, 0.8 } },
+    new Material::lambertian { new Spectrum::xyY { 0.47, 0.38, 0.6 } },
     NULL },
   { new Solid::file_mesh { "objs/stanford-bunny.obj" },
     new Material::thin_refractive { 1.3,

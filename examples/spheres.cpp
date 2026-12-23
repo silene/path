@@ -64,22 +64,22 @@ namespace Scene {
 
 std::vector<Light::ptr> lights {
   new Light::spherical {
-    new Spectrum::blackbody { 12.5, 5800 },
+    new Spectrum::blackbody { 9.5, 4300 },
     { 2.2, 2., -2.2 }, 0.4 },
   new Light::uniform {
-    new Spectrum::blackbody { 0.6, 4300 } },
+    new Spectrum::blackbody { 0.15, 6500 } },
 };
 
 std::vector<object> objects {
   { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.32, 0.53, 0.6 } },
+    new Material::lambertian { new Spectrum::xyY { 0.25, 0.72, 0.6 } },
     NULL },
   { new Solid::sphere { { 0.2, 0., -1.2 }, 1. },
     new Material::reflective { &gold_n, &gold_k },
     NULL },
   { new Solid::sphere { { 2.3, -0.1, -1. }, 0.9 },
     new Material::thin_refractive { 1.3,
-      new Material::lambertian { new Spectrum::xyY { 0.15, 0.25, 0.9 } }, },
+      new Material::lambertian { new Spectrum::xyY { 0.12, 0.2, 0.9 } }, },
     NULL },
   { new Solid::sphere { { 1.1, 0., 0.7 }, 1. },
     new Material::reflective { &silver_n, &silver_k },
@@ -88,10 +88,10 @@ std::vector<object> objects {
     new Material::refractive { 1.2 },
     NULL },
   { new Solid::sphere { { 0.1, -0.5, -2.5 }, 0.5 },
-    new Material::lambertian { new Spectrum::xyY { 0.4, 0.5, 0.9 } },
+    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } },
     NULL },
   { new Solid::sphere { { 2.4, -0.5, -2.5 }, 0.5 },
-    new Material::lambertian { new Spectrum::xyY { 0.64, 0.33, 0.9 } },
+    new Material::lambertian { new Spectrum::xyY { 0.68, 0.32, 0.9 } },
     NULL },
 };
 

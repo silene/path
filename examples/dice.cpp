@@ -44,14 +44,14 @@ using Vector::vec;
 namespace Scene {
 
 std::vector<Light::ptr> lights {
-  { new Light::spot {
-      new Spectrum::blackbody { 500., 5800 },
+  new Light::spot {
+      new Spectrum::blackbody { 250., 6500 },
       { 10., 10., -10. },
       Vector::normalize({ -1., -1., 1. }),
-      0.997, 0.99 } },
-  { new Light::directional {
-      new Spectrum::blackbody { 1.5, 4300 },
-      Vector::normalize({ -0.2, 0.8, -0.3 }) } },
+      0.997, 0.99 },
+  new Light::directional {
+    new Spectrum::blackbody { 0.15, 4300 },
+    Vector::normalize({ -0.2, 0.8, -0.3 }) },
 };
 
 std::vector<object> objects {
@@ -68,7 +68,7 @@ std::vector<object> objects {
       new SDF::smooth_union { 0.25,
         new SDF::sphere { { 2., -0.4, -1.2 }, 0.6 },
         new SDF::sphere { { 2., 0.4, -1.2 }, 0.3 } } },
-    new Material::lambertian { new Spectrum::xyY { 0.43, 0.48, 0.9 } },
+    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } },
     NULL },
   { new Solid::sdf {
       new SDF::difference {
@@ -87,7 +87,7 @@ std::vector<object> objects {
           new SDF::sphere { { -0.4, 0.2, 1.1 }, 0.15 },
           new SDF::sphere { { 0., 0.2, 1.1 }, 0.15 },
           new SDF::sphere { { 0.4, 0.2, 1.1 }, 0.15 }, } }, },
-    new Material::lambertian { new Spectrum::xyY { 0.55, 0.4, 0.9 } },
+    new Material::lambertian { new Spectrum::xyY { 0.56, 0.38, 0.9 } },
     new Transform::iso { { 0., 0., 0. }, 1., { 0., 1., 0. }, -1.05 } },
 };
 
