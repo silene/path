@@ -8,8 +8,8 @@ EXAMPLES = bunny dice spheres spot
 
 .PHONY: clean
 
-palette: palette.cpp
-	$(CXX) $(CXXFLAGS) $< -o $@
+palette: palette.cpp color.o image.o linalg.o
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
 examples/%: examples/%.cpp $(addsuffix .o, $(FILES))
 	$(CXX) $(CXXFLAGS) -I . $^ -o $@
