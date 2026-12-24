@@ -169,10 +169,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
     if (!pdf) break;
     curr.inc = r.dir;
     curr.pdf = pdf;
-    if ((curr.inc | curr.pt.normal) < 0)
-      curr.pt.pos += -1e-6 * curr.pt.normal;
-    else
-      curr.pt.pos += 1e-6 * curr.pt.normal;
+    curr.pt.pos += std::copysign(1e-6, (curr.inc | curr.pt.normal)) * curr.pt.normal;
     if (r.specular == Material::Diffuse)
       r.sp *= (curr.inc | curr.pt.normal);
     if (Settings::shadows == Settings::None || r.specular == Material::Specular || !mat->has_bxdf) {
@@ -183,10 +180,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
       // material is unrelated to the current ray, so perform a
       // partial illumination now (wrt the bxdf) and a full lighting
       // next (wrt the ray).
-      if (r.specular == Material::SemiSpecular)
-        curr.already_illuminated = false;
-      else
-        curr.already_illuminated = true;
+      curr.already_illuminated = r.specular != Material::SemiSpecular;
       auto [lr, pdf] = Light::lights.sample(curr.pt);
       auto &[l, r] = lr;
       if ((r.dir | curr.pt.normal) <= 1e-10 || !pdf)
@@ -252,25 +246,23 @@ void integrator::pixel(int x, int y) {
   stats st;
   Spectrum::full_spectrum sp;
   std::uniform_real_distribution dis(0., 1.);
-  auto sample = [&]() {
-    int i = cells.sample();
-    double dx = dis(*rng) + i / cs;
-    double dy = dis(*rng) + i % cs;
-    dx /= cs;
-    dy /= cs;
+  int wh = std::max(img.width, img.height);
+  for (int j = 0; st.sn < Settings::max_samples; ++j) {
+    int i = cells.sample(), ix = i / cs, iy = i % cs;
+    double dx = (ix + dis(*rng)) / cs;
+    double dy = (iy + dis(*rng)) / cs;
+    dx = (x + dx - img.width * 0.5) / wh;
+    dy = - (y + dy - img.height * 0.5) / wh;
     double t = dis(*rng);
     sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
-    int wh = std::max(img.width, img.height);
-    auto [camp, camd] = Camera::camera->get((x + dx - img.width * 0.5) / wh, - (y + dy - img.height * 0.5) / wh);
+    auto [camp, camd] = Camera::camera->get(dx, dy);
     sampled_spectrum s = Solver::path(camp, camd, wl);
     Spectrum::add(sp, wl, s);
     for (int i = 0; i < Spectrum::nb_s; ++i)
       st += Color::toY(wl.lambda[i]) * s[i] / wl.pdf[i];
+    if (j < Settings::min_samples) continue;
+    if (st.accurate(0.25 * Settings::variance, Settings::variance)) break;
   };
-  for (int i = 0; i < Settings::min_samples; ++i) sample();
-  while (!st.accurate(0.25 * Settings::variance, Settings::variance) && st.sn < Settings::max_samples) {
-    sample();
-  }
   vec color = (1. / st.sn) * (Color::XYZtoRGB * toXYZ(sp));
   img.write(x, y, color);
   //int n = st.sn * (765. / Settings::max_samples);
