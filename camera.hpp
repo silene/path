@@ -28,6 +28,18 @@ struct simple_lens: simple {
   std::pair<vec, vec> get(double fx, double fy) const;
 };
 
+struct sphere: base {
+  vec pos;
+  sphere(vec const &p);
+  std::pair<vec, vec> get(double fx, double fy) const;
+};
+
+struct hemisphere: base {
+  vec pos;
+  hemisphere(vec const &p);
+  std::pair<vec, vec> get(double fx, double fy) const;
+};
+
 }
 
 #endif

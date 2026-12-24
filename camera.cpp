@@ -42,4 +42,20 @@ std::pair<vec, vec> simple_lens::get(double fx, double fy) const {
   return { pos + rot * s, normalize(rot * d) };
 }
 
+sphere::sphere(vec const &p)
+  : pos(p)
+{}
+
+std::pair<vec, vec> sphere::get(double fx, double fy) const {
+  return { pos, Vector::to_sphere({ fx + 0.5, fy + 0.5 }) };
+}
+
+hemisphere::hemisphere(vec const &p)
+  : pos(p)
+{}
+
+std::pair<vec, vec> hemisphere::get(double fx, double fy) const {
+  return { pos, Vector::to_hemisphere({ fx + 0.5, fy + 0.5 }) };
+}
+
 }
