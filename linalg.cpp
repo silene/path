@@ -2,26 +2,101 @@
 
 namespace Vector {
 
-point2 from_sphere(vec const &dir) {
+point2 from_octahedron(vec const &dir) {
   vec d = (1. / (std::abs(dir[0]) + std::abs(dir[1]) + std::abs(dir[2]))) * dir;
-  double u = d[0], v = -d[2];
+  double u = d[0], v = d[2];
   if (d[1] < 0.) {
     double t = u;
-    u = (1. - std::abs(v)) * std::copysign(1., u);
-    v = (1. - std::abs(t)) * std::copysign(1., v);
+    u = std::copysign(1. - std::abs(v), u);
+    v = std::copysign(1. - std::abs(t), v);
+  }
+  return { (u + 1.) * 0.5, (v + 1.) * 0.5 };
+}
+
+vec to_octahedron(point2 const &uv) {
+  double x = uv[0] * 2. - 1., z = uv[1] * 2. - 1.;
+  double y = 1. - (std::abs(x) + std::abs(z));
+  if (y < 0) {
+    double t = x;
+    x = std::copysign(1. - std::abs(z), x);
+    z = std::copysign(1. - std::abs(t), z);
+  }
+  return normalize({ x, y, z });
+}
+
+/*
+For |v| <= u <= 1,
+r = u,
+p = pi/4 v/u
+x = cos p * r sqrt(2 - r²)
+y = 1 - r²
+z = sin p * r sqrt(2 - r²)
+*/
+
+point2 from_hemisphere(vec const &dir) {
+  double x = std::abs(dir[0]), z = std::abs(dir[2]);
+  bool s = x < z;
+  if (s) std::swap(x, z);
+  double u = sqrt(1 - std::abs(dir[1]));
+  double p = (4. / M_PI) * atan2(z, x);
+  double v = u * p;
+  if (s) std::swap(u, v);
+  u = std::copysign(u, dir[0]);
+  v = std::copysign(v, dir[2]);
+  return { (u + 1.) * 0.5, (v + 1.) * 0.5 };
+}
+
+vec to_hemisphere(point2 const &uv) {
+  double u = uv[0] * 2. - 1., v = uv[1] * 2. - 1.;
+  double r = std::abs(u), p = std::abs(v);
+  bool s = p > r;
+  if (s) std::swap(p, r);
+  if (r == 0.) return { 0., 1., 0. };
+  p = 0.25 * M_PI * p / r;
+  double rr = r * sqrt(2. - r*r);
+  double x = cos(p) * rr, y = 1. - r*r, z = sin(p) * rr;
+  if (s) std::swap(x, z);
+  x = std::copysign(x, u);
+  z = std::copysign(z, v);
+  return { x, y, z };
+}
+
+/*
+For 0 <= u, v <= 1, and u + v <= 1,
+r = u + v
+p = pi/4 (1 + (v - u)/r)
+x = cos p * r sqrt(2 - r²)
+y = 1 - r²
+z = sin p * r sqrt(2 - r²)
+*/
+
+point2 from_sphere(vec const &dir) {
+  double x = std::abs(dir[0]), z = std::abs(dir[2]);
+  double r = sqrt(1 - std::abs(dir[1]));
+  double p = (4. / M_PI) * atan2(z, x);
+  double v = 0.5 * r * p, u = r - v;
+  u = std::copysign(u, dir[0]);
+  v = std::copysign(v, dir[2]);
+  if (dir[1] < 0.) {
+    double t = u;
+    u = std::copysign(1. - std::abs(v), u);
+    v = std::copysign(1. - std::abs(t), v);
   }
   return { (u + 1.) * 0.5, (v + 1.) * 0.5 };
 }
 
 vec to_sphere(point2 const &uv) {
-  double x = uv[0] * 2. - 1., z = 1. - uv[1] * 2.;
-  double y = 1. - (std::abs(x) + std::abs(z));
-  if (y < 0) {
-    double t = x;
-    x = (1. - std::abs(z)) * std::copysign(1., x);
-    z = (1. - std::abs(t)) * std::copysign(1., z);
-  }
-  return normalize(vec { x, y, z });
+  double u = uv[0] * 2. - 1., v = uv[1] * 2. - 1.;
+  double sr = 1. - (std::abs(u) + std::abs(v));
+  double r = 1. - std::abs(sr), p = std::abs(v) - std::abs(u);
+  if (r == 0.) return { 0., std::copysign(1., sr), 0. };
+  p = 0.25 * M_PI * (1. + p / r);
+  double rr = r * sqrt(2. - r*r);
+  double x = cos(p) * rr, y = 1. - r*r, z = sin(p) * rr;
+  x = std::copysign(x, u);
+  y = std::copysign(y, sr);
+  z = std::copysign(z, v);
+  return { x, y, z };
 }
 
 }
