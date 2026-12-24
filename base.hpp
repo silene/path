@@ -129,8 +129,8 @@ struct ray {
 using Vector::vec;
 
 struct base {
-  bool has_pdf, surrounding;
-  base(bool b, bool s): has_pdf(b), surrounding(s) {}
+  bool has_pdf, surrounding, samplable;
+  base(bool p, bool su, bool sa): has_pdf(p), surrounding(su), samplable(sa) {}
   virtual biased<ray> sample(vec const &pos, vec const &n) const = 0;
   virtual double pdf(vec const &pos, vec const &n, vec const &dir) const;
   virtual sampled_spectrum get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const = 0;

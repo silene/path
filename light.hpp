@@ -11,9 +11,7 @@ struct point: base {
   Spectrum::ptr sp;
   vec pos;
 
-  point(Spectrum::ptr s, vec const &p)
-    : base(false, false), sp(s), pos(p) {}
-
+  point(Spectrum::ptr s, vec const &p);
   biased<ray> sample(vec const &p, vec const &) const;
   sampled_spectrum get_sp(vec const &p, vec const &, sampled_wl const &wl) const;
 };
@@ -23,9 +21,7 @@ struct spot: base {
   vec pos, dir;
   double angle1, angle2;
 
-  spot(Spectrum::ptr s, vec const &p, vec const &d, double a1, double a2)
-    : base(false, false), sp(s), pos(p), dir(d), angle1(a1), angle2(a2) {}
-
+  spot(Spectrum::ptr s, vec const &p, vec const &d, double a1, double a2);
   biased<ray> sample(vec const &p, vec const &) const;
   sampled_spectrum get_sp(vec const &p, vec const &, sampled_wl const &wl) const;
 };
@@ -34,9 +30,7 @@ struct directional: base {
   Spectrum::ptr sp;
   vec dir;
 
-  directional(Spectrum::ptr s, vec const &d)
-    : base(false, false), sp(s), dir(d) {}
-
+  directional(Spectrum::ptr s, vec const &d);
   biased<ray> sample(vec const &, vec const &) const;
   sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;
 };
@@ -55,8 +49,7 @@ struct multidirectional: base {
 struct uniform: base {
   Spectrum::ptr sp;
 
-  uniform(Spectrum::ptr s): base(false, true), sp(s) {}
-
+  uniform(Spectrum::ptr s);
   biased<ray> sample(vec const &, vec const &n) const;
   double pdf(vec const &, vec const &n, vec const &d) const;
   sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;

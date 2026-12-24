@@ -93,7 +93,7 @@ void prepare_lights() {
   // Uniform lights are better left out of sampling.
   Scene::lights.erase(
     std::partition(Scene::lights.begin(), Scene::lights.end(),
-      [](Light::ptr p) { return p->has_pdf || !p->surrounding; }),
+      [](Light::ptr p) { return p->samplable; }),
     Scene::lights.end());
 }
 
@@ -108,13 +108,12 @@ double mis_weight(double x, double y) {
 }
 
 sampled_spectrum handle_light(sampled_wl const &wl, path_point const &pt, Light::ptr l) {
-  if (!pt.already_illuminated)
+  if (!pt.already_illuminated || !l->samplable)
     return l->get_sp(pt.pt.pos, pt.inc, wl);
-  assert(Settings::shadows == Settings::Weighted);
-  // Lights without a pdf have already been fully processed.
-  if (!l->has_pdf && !l->surrounding) return { 0. };
+  if (Settings::shadows != Settings::Weighted || !l->has_pdf)
+    return { 0. };
   sampled_spectrum sp = l->get_sp(pt.pt.pos, pt.inc, wl);
-  if (sp.zero() || (!l->has_pdf && l->surrounding)) return sp;
+  if (sp.zero()) return sp;
   double l_pdf = Light::lights.pdf(l, pt.pt, pt.inc);
   double w = mis_weight(pt.pdf, l_pdf);
   return w * sp;
@@ -130,7 +129,6 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
     ++dbg->rays;
     Geometry::full_contact co = Geometry::find_contact(prev.pt.pos, prev.inc, INFINITY);
     if (!co.obj) {
-      if (Settings::shadows != Settings::Weighted && prev.already_illuminated) break;
       for (Light::ptr l: surrounding_lights) {
         color += fact * handle_light(wl, prev, l);
       }
@@ -157,10 +155,9 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
     Material::ptr mat = obj.material;
     if (mat->kind != Material::Transmitive && (curr.pt.out | curr.pt.normal) < 1e-10) break;
     if (mat->kind == Material::Emissive) {
-      if (Settings::shadows != Settings::Weighted && prev.already_illuminated) break;
       Material::emissive const *me = dynamic_cast<Material::emissive const *>(mat);
-      Light::ptr l = me->light;
-      color += fact * handle_light(wl, prev, l);
+      assert(me);
+      color += fact * handle_light(wl, prev, me->light);
       break;
     }
     if (!all_specular && Settings::regularize)
@@ -185,6 +182,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
       auto &[l, r] = lr;
       if ((r.dir | curr.pt.normal) <= 1e-10 || !pdf)
         goto no_illumination;
+      assert(l->samplable);
       sampled_spectrum sp = l->get_sp(curr.pt.pos, r.dir, wl);
       if (sp.zero()) goto no_illumination;
       ++dbg->irays;

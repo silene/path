@@ -5,6 +5,10 @@
 
 namespace Light {
 
+point::point(Spectrum::ptr s, vec const &p)
+  : base(false, false, true), sp(s), pos(p)
+{}
+
 biased<ray> point::sample(vec const &p, vec const &) const {
   vec d = pos - p;
   double dist = norm(d);
@@ -17,6 +21,10 @@ sampled_spectrum point::get_sp(vec const &p, vec const &, sampled_wl const &wl) 
   double f = 1 / (d | d);
   return Dirac * f * sp->sample({}, wl);
 }
+
+spot::spot(Spectrum::ptr s, vec const &p, vec const &d, double a1, double a2)
+  : base(false, false, true), sp(s), pos(p), dir(d), angle1(a1), angle2(a2)
+{}
 
 biased<ray> spot::sample(vec const &p, vec const &) const {
   vec d = pos - p;
@@ -36,6 +44,10 @@ sampled_spectrum spot::get_sp(vec const &p, vec const &, sampled_wl const &wl) c
   return Dirac * f * sp->sample({}, wl);
 }
 
+directional::directional(Spectrum::ptr s, vec const &d)
+  : base(false, false, true), sp(s), dir(d)
+{}
+
 biased<ray> directional::sample(vec const &, vec const &) const {
   return { { dir, INFINITY }, Dirac };
 }
@@ -45,8 +57,8 @@ sampled_spectrum directional::get_sp(vec const &, vec const &, sampled_wl const 
 }
 
 multidirectional::multidirectional(Spectrum::ptr s, vec const &d, double a)
-  : base(true, true), sp(s), dir(d), cmax(cos(a)),
-    inv_area(1 / (2 * M_PI * (1 - cmax)))
+  : base(true, true, true), sp(s), dir(d), cmax(cos(a))
+  , inv_area(1 / (2 * M_PI * (1 - cmax)))
 {}
 
 biased<ray> multidirectional::sample(vec const &, vec const &) const {
@@ -65,6 +77,10 @@ sampled_spectrum multidirectional::get_sp(vec const &, vec const &d, sampled_wl 
   return inv_area * sp->sample({}, wl);
 }
 
+uniform:: uniform(Spectrum::ptr s)
+  : base(true, true, false), sp(s)
+{}
+
 biased<ray> uniform::sample(vec const &, vec const &n) const {
   Sampler::hemisphere_linear s(n);
   auto [d, p] = s.sample();
@@ -81,7 +97,7 @@ sampled_spectrum uniform::get_sp(vec const &, vec const &, sampled_wl const &wl)
 }
 
 environment::environment(Image::base const *i, double s, double a)
-  : base(true, true), img(i), strength(s)
+  : base(true, true, true), img(i), strength(s)
   , area(img->width * img->height * M_1_PI * 0.25)
   , rot(Matrix::rotation({ 0., 1., 0. }, a))
 {
@@ -131,8 +147,9 @@ sampled_spectrum environment::get_sp(vec const &, vec const &dir, sampled_wl con
 }
 
 spherical::spherical(Spectrum::ptr s, vec const &c, double r)
-  : base(true, false), sp(s), sph(new Solid::sphere(c, r)),
-    strength(M_1_PI / (r * r))
+  : base(true, false, true), sp(s)
+  , sph(new Solid::sphere(c, r))
+  , strength(M_1_PI / (r * r))
 {}
 
 biased<ray> spherical::sample(vec const &pos, vec const &) const {
