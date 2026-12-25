@@ -213,20 +213,37 @@ void print_splits(int si, int d) {
 
 struct contact_helper {
   vec pos, dir;
+  mutable int64_t d_boxes;
   Vector::small spos, invdir;
   full_contact co;
-  bool test_box(box const &b, double dmax) const;
+  contact_helper(vec const &p, vec const &d);
+  ~contact_helper() { dbg->boxes += d_boxes; }
+  bool test_box(box const &b, float dmax) const;
   bool scan_range(int ib, int ie);
   bool scan_split(int sp);
 };
 
-bool contact_helper::test_box(box const &b, double dmax) const {
-  ++dbg->boxes;
+contact_helper::contact_helper(vec const &p, vec const &d)
+  : pos(p), dir(d), d_boxes(0)
+{
+  for (int i = 0; i < 3; ++i) {
+    invdir[i] = d[i] ? 1. / d[i] : 0.;
+    spos[i] = - p[i] / d[i];
+  }
+}
+
+bool contact_helper::test_box(box const &b, float dmax) const {
+  ++d_boxes;
   float v1 = 0, v2 = dmax;
   for (int i = 0; i < 3; ++i) {
     if (!invdir[i]) continue;
-    float t1 = (b.p1[i] - spos[i]) * invdir[i];
-    float t2 = (b.p2[i] - spos[i]) * invdir[i];
+#ifdef FP_FAST_FMAF
+    float t1 = fmaf(b.p1[i], invdir[i], spos[i]);
+    float t2 = fmaf(b.p2[i], invdir[i], spos[i]);
+#else
+    float t1 = b.p1[i] * invdir[i] + spos[i];
+    float t2 = b.p2[i] * invdir[i] + spos[i];
+#endif
     if (t2 < t1) std::swap(t1, t2);
     if (t1 > v1) v1 = t1;
     if (t2 < v2) v2 = t2;
@@ -272,7 +289,6 @@ bool contact_helper::scan_range(int ib, int ie) {
 }
 
 bool contact_helper::scan_split(int sp) {
-  if (sp < 0) return false;
   split const &s = splits[sp];
   if (!test_box(s.bo, co.dist)) return false;
   if (s.axis < 0)
@@ -287,12 +303,10 @@ bool contact_helper::scan_split(int sp) {
 }
 
 full_contact find_contact(vec const &p, vec const &d, double dmax) {
-  contact_helper helper { p, d, p };
-  for (int i = 0; i < 3; ++i) {
-    helper.invdir[i] = d[i] ? 1. / d[i] : 0.;
-  }
+  contact_helper helper(p, d);
   helper.co.dist = dmax;
-  helper.scan_split(splits.size() - 1);
+  if (!splits.empty())
+    helper.scan_split(splits.size() - 1);
   return helper.co;
 }
 
