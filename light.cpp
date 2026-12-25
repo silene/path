@@ -1,3 +1,5 @@
+#include <cassert>
+
 #include "color.hpp"
 #include "light.hpp"
 #include "sampler.hpp"
@@ -171,6 +173,18 @@ double spherical::pdf(vec const &pos, vec const &, vec const &d) const {
 
 sampled_spectrum spherical::get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const {
   return strength * sp->sample({}, wl);
+}
+
+plain:: plain(Spectrum::ptr s)
+  : base(true, true, false), sp(s)
+{}
+
+biased<ray> plain::sample(vec const &, vec const &n) const {
+  assert(false);
+}
+
+sampled_spectrum plain::get_sp(vec const &, vec const &, sampled_wl const &wl) const {
+  return sp->sample({}, wl);
 }
 
 }

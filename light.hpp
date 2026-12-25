@@ -77,6 +77,14 @@ struct spherical: base {
   sampled_spectrum get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const;
 };
 
+struct plain: base {
+  Spectrum::ptr sp;
+
+  plain(Spectrum::ptr s);
+  biased<ray> sample(vec const &, vec const &n) const;
+  sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;
+};
+
 }
 
 #endif
