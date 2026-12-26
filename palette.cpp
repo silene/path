@@ -8,20 +8,24 @@
 using vec = Vector::vec;
 using mat = Matrix::mat;
 
-Spectrum::full_spectrum blackbody(int temp) {
+using Spectrum::min_wl, Spectrum::max_wl;
+
+constexpr int nb_wl = max_wl - min_wl;
+using full_spectrum = std::array<vec, nb_wl>;
+
+full_spectrum blackbody(int temp) {
   Spectrum::blackbody bb(1, temp);
-  using namespace Spectrum;
   full_spectrum sp;
   for (int i = 0; i < nb_wl; ++i) {
-    double t = (double)i / nb_wl;
-    sp[i] = bb.aux((1 - t) * min_wl + t * max_wl) * bb.strength;
+    double wl = min_wl + i + 0.5;
+    sp[i] = bb.aux(wl) * bb.strength * Color::toXYZ(wl);
   }
   return sp;
 }
 
 int main() {
   int const w = 400, s = 15, g = 20;
-  Spectrum::full_spectrum white = blackbody(6500);
+  full_spectrum white = blackbody(6500);
   Image::buffer img(w, w);
   for (int y = 0; y < w; ++y) {
     for (int x = 0; x <= y; ++x) {
@@ -32,17 +36,17 @@ int main() {
       c = Color::XYZtoRGB * c;
       c = 1. / std::max({ c[0], c[1], c[2] }) * c;
       if (c[0] < 0 || c[1] < 0 || c[2] < 0) continue;
-      img.write(x, y, vec { c[0], c[1], c[2] });
+      img.write(x, y, c);
     }
   }
   std::array<vec, s> xyz;
   for (int i = 0; i < s; ++i) {
-    Spectrum::full_spectrum sp;
-    for (int j = 0; j < Spectrum::nb_wl; ++j) {
-      int k = j * s / Spectrum::nb_wl;
-      sp[j] = (k == i) ? white[j] : 0.;
+    vec c { 0., 0., 0. };
+    for (int j = 0; j < nb_wl; ++j) {
+      int k = j * s / nb_wl;
+      if (k == i) c += white[j];
     }
-    xyz[i] = Spectrum::toXYZ(sp);
+    xyz[i] = (1. / Spectrum::sumY) * c;
   }
   std::array<int, g * g> palette;
   std::array<double, g * g> scores;
@@ -73,12 +77,12 @@ int main() {
       int i = palette[y * g + x];
       std::cout << i << ", ";
       if (i == 0) continue;
-      Spectrum::full_spectrum sp;
-      for (int j = 0; j < Spectrum::nb_wl; ++j) {
-        int k = j * s / Spectrum::nb_wl;
-        sp[j] = white[j] / 3 * (3 & (i >> (2 * k)));
+      vec c { 0., 0., 0. };
+      for (int j = 0; j < nb_wl; ++j) {
+        int k = j * s / nb_wl;
+        c += ((3 & (i >> (2 * k))) / 3.) * white[j];
       }
-      vec c = Color::XYZtoRGB * Spectrum::toXYZ(sp);
+      c = Color::XYZtoRGB * c;
       c = 1. / std::max({ c[0], c[1], c[2] }) * c;
       for (int yy = 0; yy < 10; ++yy) {
         for (int xx = 0; xx < 10; ++xx) {

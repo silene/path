@@ -6,13 +6,13 @@
 
 using Vector::vec;
 
-namespace Color {
-
 // Wyman, Sloane, Shirley, JCGT 2013
 static double wss(double w, double c1, double c2) {
   double v = w * (w < 0 ? c1 : c2);
   return exp(-0.5 * v * v);
 }
+
+namespace Color {
 
 vec toXYZ(double wl) {
   return {
@@ -26,24 +26,15 @@ vec toXYZ(double wl) {
   };
 }
 
-double const sumY = 106.946;
-
-double toY(double wl) {
-  double v =
-    0.821  * wss(wl - 568.8, 0.0213, 0.0247) +
-    0.286  * wss(wl - 530.9, 0.0613, 0.0322);
-  return v / sumY;
-}
-
-Matrix::mat RGBtoXYZ = {
+Matrix::mat const RGBtoXYZ = {
   0.49000, 0.31000, 0.20000,
   0.17697, 0.81240, 0.01063,
   0.00000, 0.01000, 0.99000
 };
 
-vec RGBtoY = { 0.17697, 0.81240, 0.01063 };
+vec const RGBtoY = { 0.17697, 0.81240, 0.01063 };
 
-Matrix::mat XYZtoRGB = {
+Matrix::mat const XYZtoRGB = {
   2.36461385,  -0.89654057, -0.46807328,
   -0.51516621, 1.4264081,   0.0887581,
   0.0052037,   -0.01440816, 1.00920446
@@ -71,25 +62,24 @@ vec RGBtosRGB(vec const &c) {
 
 namespace Spectrum {
 
-full_spectrum::full_spectrum() {
-  fill(0.);
+static double compute_sumY() {
+  double s = 0.;
+  for (int i = Spectrum::min_wl; i < Spectrum::max_wl; ++i) {
+    double wl = i + 0.5;
+    s +=
+      0.821  * wss(wl - 568.8, 0.0213, 0.0247) +
+      0.286  * wss(wl - 530.9, 0.0613, 0.0322);
+  }
+  return s;
 }
 
-void add(full_spectrum &fs, sampled_wl const &wl, sampled_spectrum const &s) {
-  for (int i = 0; i < nb_s; ++i) {
-    int l = (wl.lambda[i] - min_wl) / (max_wl - min_wl) * nb_wl;
-    assert(0 <= l && l < nb_wl);
-    fs[l] += s[i] / wl.pdf[i];
-  }
-}
+double const sumY = compute_sumY(); // 106.946
 
-vec toXYZ(full_spectrum const &s) {
-  vec c { 0., 0., 0. };
-  for (int i = 0; i < nb_wl; ++i) {
-    double t = (double)i / nb_wl;
-    c += s[i] * Color::toXYZ((1 - t) * min_wl + t * max_wl);
-  }
-  return (1 / Color::sumY) * c;
+double toY(double wl) {
+  double v =
+    0.821  * wss(wl - 568.8, 0.0213, 0.0247) +
+    0.286  * wss(wl - 530.9, 0.0613, 0.0322);
+  return v / Spectrum::sumY;
 }
 
 blackbody::blackbody(double f, int t): temp(t) {
@@ -194,7 +184,7 @@ palette::palette() {
   r.fill(0.);
   for (int w = min_wl; w < max_wl; ++w) {
     int l = channels * (w - min_wl) / (max_wl - min_wl);
-    r[l] += Color::toY(w);
+    r[l] += toY(w);
   }
   for (int y = 0; y < scale; ++y) {
     for (int x = 0; x < scale; ++x) {

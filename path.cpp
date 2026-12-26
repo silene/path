@@ -242,10 +242,10 @@ void integrator::pixel(int x, int y) {
   if (cs * cs < Settings::min_samples) ++cs;
   Sampler::discrete_uniform cells(cs * cs);
   stats st;
-  Spectrum::full_spectrum sp;
   std::uniform_real_distribution dis(0., 1.);
   Sampler::icosh2 wls(538, 0.0072, Spectrum::min_wl, Spectrum::max_wl);
   int wh = std::max(img.width, img.height);
+  vec color { 0., 0., 0. };
   for (int j = 0; st.sn < Settings::max_samples; ++j) {
     int i = cells.sample(), ix = i / cs, iy = i % cs;
     double dx = (ix + dis(*rng)) / cs;
@@ -259,13 +259,15 @@ void integrator::pixel(int x, int y) {
     sampled_wl wl { wlp };
     auto [camp, camd] = Camera::camera->get(dx, dy);
     sampled_spectrum s = Solver::path(camp, camd, wl);
-    Spectrum::add(sp, wl, s);
-    for (int i = 0; i < Spectrum::nb_s; ++i)
-      st += Color::toY(wl.lambda[i]) * s[i] / wl.pdf[i];
+    for (int i = 0; i < Spectrum::nb_s; ++i) {
+      vec c = (s[i] / (wl.pdf[i] * Spectrum::sumY)) * Color::toXYZ(wl.lambda[i]);
+      color += c;
+      st += c[1];
+    }
     if (j < Settings::min_samples) continue;
     if (st.accurate(0.25 * Settings::variance, Settings::variance)) break;
   };
-  vec color = (1. / st.sn) * (Color::XYZtoRGB * toXYZ(sp));
+  color = (1. / st.sn) * (Color::XYZtoRGB * color);
   img.write(x, y, color);
   //int n = st.sn * (765. / Settings::max_samples);
   //img.write(x, y, n >= 255 ? 255 : n, n >= 510 ? 255 : (n >= 256 ? n - 255 : 0), n >= 765 ? 255 : (n >= 511 ? n - 510 : 0));

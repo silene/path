@@ -23,14 +23,13 @@ extern bool regularize;
 namespace Spectrum {
 
 int constexpr min_wl = 360, max_wl = 750;
-int constexpr nb_wl = 390;
 int constexpr nb_s = 4;
 
 struct sampled_spectrum: std::array<float, nb_s> {
   sampled_spectrum() = default;
   sampled_spectrum(float d) { fill(d); }
   bool zero() const {
-    for (int i = 0; i < nb_wl; ++i) {
+    for (int i = 0; i < nb_s; ++i) {
       if ((*this)[i]) return false;
     }
     return true;

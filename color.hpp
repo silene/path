@@ -10,12 +10,11 @@
 
 namespace Color {
 
-extern Matrix::mat RGBtoXYZ;
-extern Vector::vec RGBtoY;
-extern Matrix::mat XYZtoRGB;
+extern Matrix::mat const RGBtoXYZ;
+extern Vector::vec const RGBtoY;
+extern Matrix::mat const XYZtoRGB;
 
 Vector::vec toXYZ(double wl);
-double toY(double wl);
 double sRtoR(double);
 double RtosR(double);
 Vector::vec sRGBtoRGB(Vector::vec const &c);
@@ -24,6 +23,10 @@ Vector::vec RGBtosRGB(Vector::vec const &c);
 }
 
 namespace Spectrum {
+
+extern double const sumY;
+
+double toY(double);
 
 inline sampled_spectrum &operator+=(sampled_spectrum &u, sampled_spectrum const &v) {
   for (int i = 0; i < nb_s; ++i) { u[i] += v[i]; }
@@ -51,14 +54,6 @@ inline sampled_spectrum operator*(sampled_spectrum const &u, sampled_spectrum co
   for (int i = 0; i < nb_s; ++i) { w[i] = u[i] * v[i]; }
   return w;
 }
-
-struct full_spectrum: std::array<float, nb_wl> {
-  full_spectrum();
-};
-
-void add(full_spectrum &fs, sampled_wl const &wl, sampled_spectrum const &s);
-
-Vector::vec toXYZ(full_spectrum const &s);
 
 struct blackbody: base {
   double strength;
