@@ -214,6 +214,25 @@ double cone_uniform::pdf(vec const &v) const {
   return 1 / (2 * M_PI * (1 - cmax));
 }
 
+/*
+p = N⁻¹ / cosh²((x - m) * f)   for x in [l,u]
+P(x) = N⁻¹/f * (tanh((x - m) * f) - tanh((l - m) * f))
+P⁻¹(y) = atanh(f*N * y + tanh((l - m) * f)) / f + m
+*/
+icosh2::icosh2(double m_, double f_, double l_, double u_)
+  : m(m_), f(f_), l(l_), u(u_)
+{
+  il = tanh((l - m) * f);
+  ilu = (tanh((u - m) * f) - il) / f;
+}
+
+biased<double> icosh2::sample() const {
+  std::uniform_real_distribution dis(0., 1.);
+  double v = atanh(f * ilu * dis(*rng) + il);
+  double c = cosh(v);
+  return { v / f + m, 1 / (c * c * ilu) };
+}
+
 }
 
 #if 0

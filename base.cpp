@@ -14,6 +14,17 @@ sampled_wl::sampled_wl(double s) {
   }
 }
 
+sampled_wl::sampled_wl(std::array<biased<double>, nb_s> const &lp) {
+  for (int i = 0; i < nb_s; ++i) {
+    auto[l,p] = lp[i];
+    if (l < min_wl) l = min_wl;
+    else if (l >= max_wl) l = l - max_wl + min_wl;
+    assert(min_wl <= l && l < max_wl);
+    lambda[i] = l;
+    pdf[i] = p;
+  }
+}
+
 }
 
 namespace Material {

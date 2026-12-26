@@ -40,6 +40,7 @@ struct sampled_spectrum: std::array<float, nb_s> {
 struct sampled_wl {
   std::array<double, nb_s> lambda, pdf;
   sampled_wl(double s);
+  sampled_wl(std::array<biased<double>, nb_s> const &);
 };
 
 struct base {

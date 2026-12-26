@@ -82,6 +82,12 @@ struct cone_uniform {
   double pdf(vec const &) const;
 };
 
+struct icosh2 {
+  double m, f, l, u, ilu, il;
+  icosh2(double m_, double f_, double l_, double u_);
+  biased<double> sample() const;
+};
+
 }
 
 #endif

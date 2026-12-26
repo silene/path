@@ -244,6 +244,7 @@ void integrator::pixel(int x, int y) {
   stats st;
   Spectrum::full_spectrum sp;
   std::uniform_real_distribution dis(0., 1.);
+  Sampler::icosh2 wls(538, 0.0072, Spectrum::min_wl, Spectrum::max_wl);
   int wh = std::max(img.width, img.height);
   for (int j = 0; st.sn < Settings::max_samples; ++j) {
     int i = cells.sample(), ix = i / cs, iy = i % cs;
@@ -251,8 +252,11 @@ void integrator::pixel(int x, int y) {
     double dy = (iy + dis(*rng)) / cs;
     dx = (x + dx - img.width * 0.5) / wh;
     dy = - (y + dy - img.height * 0.5) / wh;
-    double t = dis(*rng);
-    sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
+    //double t = dis(*rng);
+    //sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
+    std::array<biased<double>, Spectrum::nb_s> wlp;
+    for (int k = 0; k < Spectrum::nb_s; ++k) wlp[k] = wls.sample();
+    sampled_wl wl { wlp };
     auto [camp, camd] = Camera::camera->get(dx, dy);
     sampled_spectrum s = Solver::path(camp, camd, wl);
     Spectrum::add(sp, wl, s);
