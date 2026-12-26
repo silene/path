@@ -12,7 +12,7 @@ struct point: base {
   vec pos;
 
   point(Spectrum::ptr s, vec const &p);
-  biased<ray> sample(vec const &p, vec const &) const;
+  biased<ray> sample(vec const &p, vec const &, point2 const &) const;
   sampled_spectrum get_sp(vec const &p, vec const &, sampled_wl const &wl) const;
 };
 
@@ -22,7 +22,7 @@ struct spot: base {
   double angle1, angle2;
 
   spot(Spectrum::ptr s, vec const &p, vec const &d, double a1, double a2);
-  biased<ray> sample(vec const &p, vec const &) const;
+  biased<ray> sample(vec const &p, vec const &, point2 const &) const;
   sampled_spectrum get_sp(vec const &p, vec const &, sampled_wl const &wl) const;
 };
 
@@ -31,7 +31,7 @@ struct directional: base {
   vec dir;
 
   directional(Spectrum::ptr s, vec const &d);
-  biased<ray> sample(vec const &, vec const &) const;
+  biased<ray> sample(vec const &, vec const &, point2 const &) const;
   sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;
 };
 
@@ -41,7 +41,7 @@ struct multidirectional: base {
   double cmax, inv_area;
 
   multidirectional(Spectrum::ptr s, vec const &d, double a);
-  biased<ray> sample(vec const &, vec const &) const;
+  biased<ray> sample(vec const &, vec const &, point2 const &) const;
   double pdf(vec const &, vec const &, vec const &d) const;
   sampled_spectrum get_sp(vec const &, vec const &d, sampled_wl const &wl) const;
 };
@@ -50,7 +50,7 @@ struct uniform: base {
   Spectrum::ptr sp;
 
   uniform(Spectrum::ptr s);
-  biased<ray> sample(vec const &, vec const &n) const;
+  biased<ray> sample(vec const &, vec const &n, point2 const &) const;
   double pdf(vec const &, vec const &n, vec const &d) const;
   sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;
 };
@@ -61,7 +61,7 @@ struct environment: base {
   double strength, area;
   Matrix::mat rot;
   environment(Image::base const *i, double s, double a = 0.);
-  biased<ray> sample(vec const &, vec const &n) const;
+  biased<ray> sample(vec const &, vec const &n, point2 const &) const;
   double pdf(vec const &, vec const &n, vec const &d) const;
   sampled_spectrum get_sp(vec const &, vec const &dir, sampled_wl const &wl) const;
 };
@@ -72,7 +72,7 @@ struct spherical: base {
   double strength;
 
   spherical(Spectrum::ptr s, vec const &c, double r);
-  biased<ray> sample(vec const &pos, vec const &) const;
+  biased<ray> sample(vec const &pos, vec const &, point2 const &) const;
   double pdf(vec const &pos, vec const &, vec const &d) const;
   sampled_spectrum get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const;
 };
@@ -81,7 +81,7 @@ struct plain: base {
   Spectrum::ptr sp;
 
   plain(Spectrum::ptr s);
-  biased<ray> sample(vec const &, vec const &n) const;
+  biased<ray> sample(vec const &, vec const &n, point2 const &) const;
   sampled_spectrum get_sp(vec const &, vec const &, sampled_wl const &wl) const;
 };
 

@@ -43,11 +43,11 @@ discrete::discrete(int nb, float const *d)
   }
 }
 
-biased<int> discrete::sample() const {
+biased<int> discrete::sample(double urv, double *uro) const {
   assert(sum);
-  std::uniform_real_distribution dis(0., 1.);
-  double ir = dis(*rng) * probas.size();
+  double ir = urv * probas.size();
   int i = std::min<int>(ir, probas.size() - 1);
+  if (uro) *uro = ir - i;
   if (ir - i >= aliases[i].first) i = aliases[i].second;
   return { i, probas[i] };
 }
@@ -67,9 +67,10 @@ double discrete2D::pdf(int x, int y) const {
     return data.pdf(y) * rows[y].pdf(x);
 }
 
-biased<std::pair<int,int>> discrete2D::sample() const {
-  auto [y, py] = data.sample();
-  auto [x, px] = rows[y].sample();
+biased<std::pair<int,int>> discrete2D::sample(double urv) const {
+  double uu;
+  auto [y, py] = data.sample(urv, &uu);
+  auto [x, px] = rows[y].sample(uu);
   return { { x, y }, px * py };
 }
 
@@ -98,9 +99,8 @@ equality of relative areas -> dY/8 = dt/2pi
 t = pi/4 Y = pi/4 y/x
 */
 
-point2 disk_uniform() {
-  std::uniform_real_distribution dis(-1., 1.);
-  double x = dis(*rng), y = dis(*rng);
+point2 disk_uniform(point2 const &urv) {
+  double x = 2. * urv[0] - 1., y = 2. * urv[1] - 1.;
   if (x == 0 && y == 0) return { 0., 0. };
   double r, t;
   if (std::abs(y) > std::abs(x)) {
@@ -114,11 +114,10 @@ point2 disk_uniform() {
   return { r * cos(t), r * sin(t) };
 }
 
-biased<vec> sphere_uniform::sample() const {
-  std::uniform_real_distribution dis(0., 1.);
-  double z = 2. * dis(*rng) - 1.;
+biased<vec> sphere_uniform::sample(point2 const &urv) const {
+  double z = 2. * urv[0] - 1.;
   double r = sqrt(1. - z * z);
-  double t = 2. * M_PI * dis(*rng);
+  double t = 2. * M_PI * urv[1];
   vec v { r * cos(t), r * sin(t), z };
   return { v, 0.25 * M_1_PI };
 }
@@ -127,13 +126,12 @@ double sphere_uniform::pdf(vec const &) const {
   return 0.25 * M_1_PI;
 }
 
-biased<vec> hemisphere_uniform::sample() const {
+biased<vec> hemisphere_uniform::sample(point2 const &urv) const {
   vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
   Matrix::mat rot = Matrix::rotation_zy(u, uu);
-  std::uniform_real_distribution dis(0., 1.);
-  double z = dis(*rng);
+  double z = urv[0];
   double r = sqrt(1. - z * z);
-  double t = 2. * M_PI * dis(*rng);
+  double t = 2. * M_PI * urv[1];
   vec v { r * cos(t), r * sin(t), z };
   return { rot * v, 0.5 * M_1_PI };
 }
@@ -151,10 +149,10 @@ A(z >= Z) = int_(cos t >= Z) 2pi sin t dt = 2pi (1 - Z)
 p = dP/dA = dP/dZ / dA/dZ = Z/pi
 */
 
-biased<vec> hemisphere_linear::sample() const {
+biased<vec> hemisphere_linear::sample(point2 const &urv) const {
   vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
   Matrix::mat rot = Matrix::rotation_zy(u, uu);
-  point2 xy = disk_uniform();
+  point2 xy = disk_uniform(urv);
   double z = sqrt(1. - xy[0]*xy[0] - xy[1]*xy[1]);
   return { rot * vec { xy[0], xy[1], z }, z * M_1_PI };
 }
@@ -198,13 +196,12 @@ P(z >= Z) = (1 - Z) / (1 - cmax)
 A(z >= Z) = int_(cos t >= Z) 2pi sin t dt = 2pi (1 - Z)
 p = dP/dA = dP/dZ / dA/dZ = 1 / (2pi (1 - cmax))
 */
-biased<vec> cone_uniform::sample() const {
+biased<vec> cone_uniform::sample(point2 const &urv) const {
   vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
   Matrix::mat rot = Matrix::rotation_zy(u, uu);
-  std::uniform_real_distribution dis(0., 1.);
-  double z = 1. + dis(*rng) * (cmax - 1.);
+  double z = 1. + urv[0] * (cmax - 1.);
   double r = sqrt(1. - z * z);
-  double t = 2. * M_PI * dis(*rng);
+  double t = 2. * M_PI * urv[1];
   vec v { r * cos(t), r * sin(t), z };
   return { rot * v, 1. / (2. * M_PI * (1. - cmax)) };
 }
@@ -226,9 +223,8 @@ icosh2::icosh2(double m_, double f_, double l_, double u_)
   ilu = (tanh((u - m) * f) - il) / f;
 }
 
-biased<double> icosh2::sample() const {
-  std::uniform_real_distribution dis(0., 1.);
-  double v = atanh(f * ilu * dis(*rng) + il);
+biased<double> icosh2::sample(double urv) const {
+  double v = atanh(f * ilu * urv + il);
   double c = cosh(v);
   return { v / f + m, 1 / (c * c * ilu) };
 }

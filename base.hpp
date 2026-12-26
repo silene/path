@@ -104,7 +104,7 @@ struct base {
     : kind(k), has_bxdf(b), has_pdf(p) {}
   virtual sampled_spectrum bxdf(interaction const &, vec const &inc, sampled_wl const &) const;
   virtual double pdf(interaction const &, vec const &inc) const;
-  virtual biased<ray> sample(interaction const &, sampled_wl const &) const = 0;
+  virtual biased<ray> sample(interaction const &, sampled_wl const &, point2 const &) const = 0;
   virtual base const *regularize() const { return this; }
   virtual ~base() = default;
 };
@@ -131,7 +131,7 @@ using Vector::vec;
 struct base {
   bool has_pdf, surrounding, samplable;
   base(bool p, bool su, bool sa): has_pdf(p), surrounding(su), samplable(sa) {}
-  virtual biased<ray> sample(vec const &pos, vec const &n) const = 0;
+  virtual biased<ray> sample(vec const &pos, vec const &n, point2 const &) const = 0;
   virtual double pdf(vec const &pos, vec const &n, vec const &dir) const;
   virtual sampled_spectrum get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const = 0;
   virtual ~base() = default;

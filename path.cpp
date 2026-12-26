@@ -58,22 +58,26 @@ struct path_point {
 namespace Light {
 
 struct light_sampler {
-  biased<std::pair<Light::ptr, Light::ray>> sample(Material::interaction const &from) {
-    int nbl = Scene::lights.size();
-    if (nbl == 0) return { { NULL, {} }, 0. };
-    std::uniform_int_distribution dis(0, nbl - 1);
-    Light::ptr l = Scene::lights[dis(*rng)];
-    auto [r, pdf] = l->sample(from.pos, from.normal);
-    pdf /= nbl;
-    return { { l, r }, pdf };
-  }
-
-  double pdf(Light::ptr l, Material::interaction const &from, vec const &dir) {
-    assert(!Scene::lights.empty());
-    double p = l->pdf(from.pos, from.normal, dir);
-    return p / Scene::lights.size();
-  }
+  biased<std::pair<Light::ptr, Light::ray>> sample(Material::interaction const &from);
+  double pdf(Light::ptr l, Material::interaction const &from, vec const &dir);
 };
+
+biased<std::pair<Light::ptr, Light::ray>> light_sampler::sample(Material::interaction const &from) {
+  int nbl = Scene::lights.size();
+  if (nbl == 0) return { { NULL, {} }, 0. };
+  std::uniform_int_distribution dis(0, nbl - 1);
+  Light::ptr l = Scene::lights[dis(*rng)];
+  std::uniform_real_distribution dis2(0., 1.);
+  auto [r, pdf] = l->sample(from.pos, from.normal, { dis2(*rng), dis2(*rng) });
+  pdf /= nbl;
+  return { { l, r }, pdf };
+}
+
+double light_sampler::pdf(Light::ptr l, Material::interaction const &from, vec const &dir) {
+  assert(!Scene::lights.empty());
+  double p = l->pdf(from.pos, from.normal, dir);
+  return p / Scene::lights.size();
+}
 
 light_sampler lights;
 
@@ -162,7 +166,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
     }
     if (!all_specular && Settings::regularize)
       mat = mat->regularize();
-    auto [r, pdf] = mat->sample(curr.pt, wl);
+    auto [r, pdf] = mat->sample(curr.pt, wl, { dis(*rng), dis(*rng) });
     if (!pdf) break;
     curr.inc = r.dir;
     curr.pdf = pdf;
@@ -286,7 +290,7 @@ void integrator::pixel(int x, int y) {
     //double t = dis(*rng);
     //sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
     std::array<biased<double>, Spectrum::nb_s> wlp;
-    for (int k = 0; k < Spectrum::nb_s; ++k) wlp[k] = wls.sample();
+    for (int k = 0; k < Spectrum::nb_s; ++k) wlp[k] = wls.sample(dis(*rng));
     sampled_wl wl { wlp };
     auto [camp, camd] = Camera::camera->get(dx, dy);
     sampled_spectrum s = Solver::path(camp, camd, wl);

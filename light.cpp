@@ -11,7 +11,7 @@ point::point(Spectrum::ptr s, vec const &p)
   : base(false, false, true), sp(s), pos(p)
 {}
 
-biased<ray> point::sample(vec const &p, vec const &) const {
+biased<ray> point::sample(vec const &p, vec const &, point2 const &) const {
   vec d = pos - p;
   double dist = norm(d);
   d = (1 / dist) * d;
@@ -28,7 +28,7 @@ spot::spot(Spectrum::ptr s, vec const &p, vec const &d, double a1, double a2)
   : base(false, false, true), sp(s), pos(p), dir(d), angle1(a1), angle2(a2)
 {}
 
-biased<ray> spot::sample(vec const &p, vec const &) const {
+biased<ray> spot::sample(vec const &p, vec const &, point2 const &) const {
   vec d = pos - p;
   double dist = norm(d);
   d = (1 / dist) * d;
@@ -50,7 +50,7 @@ directional::directional(Spectrum::ptr s, vec const &d)
   : base(false, false, true), sp(s), dir(d)
 {}
 
-biased<ray> directional::sample(vec const &, vec const &) const {
+biased<ray> directional::sample(vec const &, vec const &, point2 const &) const {
   return { { dir, INFINITY }, Dirac };
 }
 
@@ -63,9 +63,9 @@ multidirectional::multidirectional(Spectrum::ptr s, vec const &d, double a)
   , inv_area(1 / (2 * M_PI * (1 - cmax)))
 {}
 
-biased<ray> multidirectional::sample(vec const &, vec const &) const {
+biased<ray> multidirectional::sample(vec const &, vec const &, point2 const &urv) const {
   Sampler::cone_uniform s(dir, cmax);
-  auto [dir, p] = s.sample();
+  auto [dir, p] = s.sample(urv);
   return { { dir, INFINITY }, p };
 }
 
@@ -83,9 +83,9 @@ uniform:: uniform(Spectrum::ptr s)
   : base(true, true, false), sp(s)
 {}
 
-biased<ray> uniform::sample(vec const &, vec const &n) const {
+biased<ray> uniform::sample(vec const &, vec const &n, point2 const &urv) const {
   Sampler::hemisphere_linear s(n);
-  auto [d, p] = s.sample();
+  auto [d, p] = s.sample(urv);
   return { { d, INFINITY }, p };
 }
 
@@ -125,8 +125,8 @@ environment::environment(Image::base const *i, double s, double a)
   samp = Sampler::discrete2D(img->width, img->height, &lum[0]);
 }
 
-biased<ray> environment::sample(vec const &, vec const &n) const {
-  auto [xy, p] = samp.sample();
+biased<ray> environment::sample(vec const &, vec const &n, point2 const &urv) const {
+  auto [xy, p] = samp.sample(urv[0]);
   double u = (xy.first + 0.5) / img->width, v = (xy.second + 0.5) / img->height;
   vec d = transpose(rot) * Vector::to_sphere(point2 { u, v });
   return { { d, INFINITY }, p * area };
@@ -154,12 +154,12 @@ spherical::spherical(Spectrum::ptr s, vec const &c, double r)
   , strength(M_1_PI / (r * r))
 {}
 
-biased<ray> spherical::sample(vec const &pos, vec const &) const {
+biased<ray> spherical::sample(vec const &pos, vec const &, point2 const &urv) const {
   vec v = sph->center - pos;
   double cmax = sqrt(1 - sph->radius * sph->radius / (v | v));
   v = normalize(v);
   Sampler::cone_uniform s(v, cmax);
-  auto [dir,p] = s.sample();
+  auto [dir,p] = s.sample(urv);
   return { { dir, sph->distance(pos, dir) }, p };
 }
 
@@ -179,7 +179,7 @@ plain:: plain(Spectrum::ptr s)
   : base(true, true, false), sp(s)
 {}
 
-biased<ray> plain::sample(vec const &, vec const &n) const {
+biased<ray> plain::sample(vec const &, vec const &n, point2 const &) const {
   assert(false);
 }
 

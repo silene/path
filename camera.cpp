@@ -35,7 +35,8 @@ std::pair<vec, vec> simple_lens::get(double fx, double fy) const {
   // Take a random point on the lens as the start of the ray,
   // and direct the ray toward the point on the focal plane
   // that would have been targeted if there was no lens.
-  point2 l = Sampler::disk_uniform();
+  std::uniform_real_distribution dis(0., 1.);
+  point2 l = Sampler::disk_uniform({ dis(*rng), dis(*rng) });
   vec s = lens * vec { l[0], l[1], 0. };
   vec d { fx * zoom, fy * zoom, 1. };
   d = focal * d - s;

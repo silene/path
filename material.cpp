@@ -1,6 +1,7 @@
 #include <cassert>
 #include <complex>
 
+#include "color.hpp"
 #include "material.hpp"
 #include "sampler.hpp"
 
@@ -32,7 +33,7 @@ double metal(vec const &normal, vec const &out, std::complex<double> eta) {
   return 0.5 * (std::norm(f1) + std::norm(f2));
 }
 
-biased<ray> emissive::sample(interaction const &, sampled_wl const &wl) const {
+biased<ray> emissive::sample(interaction const &, sampled_wl const &wl, point2 const &) const {
   assert(false);
 }
 
@@ -45,9 +46,9 @@ double lambertian::pdf(interaction const &pt, vec const &inc) const {
   return s.pdf(inc);
 }
 
-biased<ray> lambertian::sample(interaction const &pt, sampled_wl const &wl) const {
+biased<ray> lambertian::sample(interaction const &pt, sampled_wl const &wl, point2 const &urv) const {
   Sampler::hemisphere_linear s(pt.normal);
-  auto [inc, pdf] = s.sample();
+  auto [inc, pdf] = s.sample(urv);
   return { { M_1_PI * sp->sample(pt.uv, wl), inc, Diffuse }, pdf };
 }
 
@@ -109,7 +110,7 @@ struct rough: base {
 };
 #endif
 
-biased<ray> reflective::sample(interaction const &pt, sampled_wl const &wl) const {
+biased<ray> reflective::sample(interaction const &pt, sampled_wl const &wl, point2 const &) const {
   vec inc = reflect(pt.normal, pt.out);
   sampled_spectrum eta_ = eta->sample({}, wl), ext = extinct->sample({}, wl);
   sampled_spectrum sp;
@@ -119,7 +120,7 @@ biased<ray> reflective::sample(interaction const &pt, sampled_wl const &wl) cons
   return { { Dirac * sp, inc, Specular }, Dirac };
 }
 
-biased<ray> refractive::sample(interaction const &pt, sampled_wl const &wl) const {
+biased<ray> refractive::sample(interaction const &pt, sampled_wl const &wl, point2 const &urv) const {
   vec n = pt.normal;
   double eta = this->eta;
   double cr = pt.out | n;
@@ -127,8 +128,7 @@ biased<ray> refractive::sample(interaction const &pt, sampled_wl const &wl) cons
   auto [dir, f] = refract(n, pt.out, eta);
   ray r { sampled_spectrum(Dirac), 2 * cr * n - pt.out, Specular };
   if (f == 0.) return { r, Dirac };
-  std::uniform_real_distribution dis(0., 1.);
-  if (dis(*rng) <= f) { r.dir = dir; }
+  if (urv[0] <= f) { r.dir = dir; }
   else { f = 1 - f; }
   r.sp *= f;
   return { r, Dirac * f };
@@ -153,15 +153,14 @@ double thin_refractive::pdf(interaction const &pt, vec const &inc) const {
   return f * mat->pdf(pt, inc);
 }
 
-biased<ray> thin_refractive::sample(interaction const &pt, sampled_wl const &wl) const {
+biased<ray> thin_refractive::sample(interaction const &pt, sampled_wl const &wl, point2 const &urv) const {
   auto [_, f] = refract(pt.normal, pt.out, eta);
   ray r { sampled_spectrum(Dirac), reflect(pt.normal, pt.out), Specular };
   if (f == 0.) return { r, Dirac };
   f = f / (2 - f);
-  std::uniform_real_distribution dis(0., 1.);
   double pdf;
-  if (dis(*rng) <= f) {
-    std::tie(r, pdf) = mat->sample(pt, wl);
+  if (urv[0] < f) {
+    std::tie(r, pdf) = mat->sample(pt, wl, { urv[0] / f, urv[1] });
     r.sp *= f;
     pdf *= f;
   } else {

@@ -25,7 +25,7 @@ struct discrete {
   double sum;
   discrete() = default;
   discrete(int nb, float const *);
-  biased<int> sample() const;
+  biased<int> sample(double urv, double * = NULL) const;
   double pdf(int i) const { return sum ? probas[i] : 0.; }
 };
 
@@ -34,7 +34,7 @@ struct discrete2D {
   std::vector<discrete> rows;
   discrete2D() = default;
   discrete2D(int w, int h, float const *);
-  biased<std::pair<int,int>> sample() const;
+  biased<std::pair<int,int>> sample(double urv) const;
   double pdf(int x, int y) const;
 };
 
@@ -45,24 +45,24 @@ struct discrete_uniform {
   int sample();
 };
 
-point2 disk_uniform();
+point2 disk_uniform(point2 const &urv);
 
 struct sphere_uniform {
-  biased<vec> sample() const;
+  biased<vec> sample(point2 const &urv) const;
   double pdf(vec const &) const;
 };
 
 struct hemisphere_uniform {
   vec u;
   hemisphere_uniform(vec const &u_): u(u_) {}
-  biased<vec> sample() const;
+  biased<vec> sample(point2 const &urv) const;
   double pdf(vec const &) const;
 };
 
 struct hemisphere_linear {
   vec u;
   hemisphere_linear(vec const &u_): u(u_) {}
-  biased<vec> sample() const;
+  biased<vec> sample(point2 const &urv) const;
   double pdf(vec const &) const;
 };
 
@@ -78,14 +78,14 @@ struct cone_uniform {
   vec u;
   double cmax;
   cone_uniform(vec const &u_, double c_): u(u_), cmax(c_) {}
-  biased<vec> sample() const;
+  biased<vec> sample(point2 const &urv) const;
   double pdf(vec const &) const;
 };
 
 struct icosh2 {
   double m, f, l, u, ilu, il;
   icosh2(double m_, double f_, double l_, double u_);
-  biased<double> sample() const;
+  biased<double> sample(double urv) const;
 };
 
 }

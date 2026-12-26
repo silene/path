@@ -3,7 +3,6 @@
 
 #include "base.hpp"
 #include "linalg.hpp"
-#include "color.hpp"
 
 namespace Material {
 
@@ -16,7 +15,7 @@ struct emissive: base {
   emissive(Light::ptr l)
     : base(Emissive, false, false), light(l) {}
 
-  biased<ray> sample(interaction const &, sampled_wl const &wl) const;
+  biased<ray> sample(interaction const &, sampled_wl const &wl, point2 const &) const;
 };
 
 struct lambertian: base {
@@ -26,7 +25,7 @@ struct lambertian: base {
 
   sampled_spectrum bxdf(interaction const &pt, vec const &inc, sampled_wl const &wl) const;
   double pdf(interaction const &pt, vec const &inc) const;
-  biased<ray> sample(interaction const &pt, sampled_wl const &wl) const;
+  biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
 };
 
 struct reflective: base {
@@ -34,7 +33,7 @@ struct reflective: base {
   reflective(Spectrum::ptr n, Spectrum::ptr k)
     : base(Solid, false, false), eta(n), extinct(k) {}
 
-  biased<ray> sample(interaction const &pt, sampled_wl const &wl) const;
+  biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
 
 #if 0
   base const *regularize() const {
@@ -47,7 +46,7 @@ struct refractive: base {
   double eta;
   refractive(double e): base(Transmitive, false, false), eta(e) {}
 
-  biased<ray> sample(interaction const &pt, sampled_wl const &wl) const;
+  biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
 };
 
 struct thin_refractive: base {
@@ -56,7 +55,7 @@ struct thin_refractive: base {
   thin_refractive(double e, base const *m);
   sampled_spectrum bxdf(interaction const &pt, vec const &inc, sampled_wl const &wl) const;
   double pdf(interaction const &pt, vec const &inc) const;
-  biased<ray> sample(interaction const &pt, sampled_wl const &wl) const;
+  biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
 };
 
 using ptr = Material::base const *;
