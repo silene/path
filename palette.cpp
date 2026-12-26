@@ -51,7 +51,7 @@ int main() {
   std::array<int, g * g> palette;
   std::array<double, g * g> scores;
   palette.fill(0);
-  scores.fill(0.);
+  scores.fill(-INFINITY);
   for (int i = 1; i < (1 << (2 * s)); ++i) {
     vec c { 0., 0., 0. };
     for (int j = 0; j < s; ++j) {
@@ -61,14 +61,22 @@ int main() {
     double xx = c[0] * cc, yy = c[1] * cc;
     int x = xx, y = yy;
     assert(0 <= x && x < g && 0 <= y && y < g);
-    double ni = - sqrt((x + 0.5 - xx) * (x + 0.5 - xx) + (y + 0.5 - yy) * (y + 0.5 - yy));
+    double ns = 0.;
     for (int j = 0; j < s; ++j) {
-      int vi = 3 & (i >> (2 * j));
-      ni += vi * xyz[j][1];
+      int v = 3 & (i >> (2 * j));
+      ns += v * (1. / 3) * xyz[j][1];
     }
-    if (ni <= scores[y * g + x]) continue;
-    palette[y * g + x] = i;
-    scores[y * g + x] = ni;
+    for (int dy = -1; dy <= 1; ++dy) {
+      for (int dx = -1; dx <= 1; ++dx) {
+        int nx = x + dx, ny = y + dy;
+        if (!(0 <= nx && nx < g && 0 <= ny && ny < g)) continue;
+        double nd = sqrt((nx + 0.5 - xx) * (nx + 0.5 - xx) + (ny + 0.5 - yy) * (ny + 0.5 - yy));
+        int j = ny * g + nx;
+        if (ns - nd <= scores[j]) continue;
+        palette[j] = i;
+        scores[j] = ns - nd;
+      }
+    }
   }
   std::cout << "int palette[" << g << "][" << g << "] = {\n" << std::showbase << std::hex;
   for (int y = g - 1; y >= 0; --y) {
@@ -84,9 +92,11 @@ int main() {
       }
       c = Color::XYZtoRGB * c;
       c = 1. / std::max({ c[0], c[1], c[2] }) * c;
+      bool bad = scores[y * g + x] <= 0.;
       for (int yy = 0; yy < 10; ++yy) {
         for (int xx = 0; xx < 10; ++xx) {
-          img.write(w/2 + x * 10 + xx, (g - 1 - y) * 10 + yy, c);
+          double f = bad && ((xx ^ yy) & 1) ? 0. : 1.;
+          img.write(w/2 + x * 10 + xx, (g - 1 - y) * 10 + yy, f * c);
         }
       }
     }
