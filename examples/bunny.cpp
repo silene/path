@@ -1,4 +1,5 @@
 #include "camera.hpp"
+#include "color.hpp"
 #include "debug.hpp"
 #include "light.hpp"
 #include "material.hpp"
@@ -11,8 +12,8 @@ namespace Settings {
 double max_depth = 100;
 skind shadows = Weighted;
 int min_steps = 4, max_steps = 20;
-int min_samples = 100, max_samples = 10000;
-double variance = 0.08;
+int min_samples = 50, max_samples = 10000;
+double variance = 0.01;
 bool regularize = false;
 
 }
@@ -37,7 +38,7 @@ std::vector<Light::ptr> lights {
     new Spectrum::blackbody { 2.5, 5800 },
     Vector::normalize({ 1., 2., -1. }), 4.65e-3 },
   */
-  new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.4, 0.3 }
+  new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.4, 3.8 }
 };
 
 std::vector<object> objects {
