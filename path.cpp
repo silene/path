@@ -222,17 +222,48 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
 }
 
 struct stats {
-  double s1, s2;
+  static constexpr int nb = 4;
+  std::array<double, nb> buckets;
+  std::array<int, nb> sizes;
   int sn;
-  stats(): s1(0), s2(0), sn(0) {}
-  stats &operator+=(double v)
-  { s1 += v; s2 += v * v; ++sn; return *this; }
-  bool accurate(double tha, double thr) const {
-    double m = s1 / sn;
-    double sv = s2 / sn - m * m;
-    return sqrt(sv / sn) <= 0.4 * std::max(tha, thr * m);
-  }
+  stats();
+  stats &operator+=(double v);
+  double error() const;
 };
+
+stats::stats()
+  : sn(0)
+{
+  buckets.fill(0.);
+  sizes.fill(0);
+}
+
+
+stats &stats::operator+=(double v) {
+  buckets[sn % nb] += v;
+  ++sizes[sn % nb];
+  ++sn;
+  return *this;
+}
+
+double stats::error() const {
+  if (sizes[nb - 1] == 0) return false;
+  double m = 0., v = 0.;
+  for (int i = 0; i < nb; ++i) {
+    double w = nb * buckets[i] / sn;
+    w = exp(1./2.2 * log(w));
+    w = w / (1. + w);
+    m += w;
+    v += w * w;
+  }
+  m /= nb;
+  v = v / nb - m * m;
+  // Student's law for nb = 4: In 90% of the cases,
+  // t is an upper bound on the absolute error.
+  double t = 2.353 * sqrt(v / (nb - 1));
+  //std::cerr << sn << ' ' << m << ' ' << v << ' ' << t << '\n';
+  return t;
+}
 
 integrator::integrator(int w, int h)
   : img(w, h) {}
@@ -246,7 +277,7 @@ void integrator::pixel(int x, int y) {
   Sampler::icosh2 wls(538, 0.0072, Spectrum::min_wl, Spectrum::max_wl);
   int wh = std::max(img.width, img.height);
   vec color { 0., 0., 0. };
-  for (int j = 0; st.sn < Settings::max_samples; ++j) {
+  for (int j = 0; j < Settings::max_samples; ++j) {
     int i = cells.sample(), ix = i / cs, iy = i % cs;
     double dx = (ix + dis(*rng)) / cs;
     double dy = (iy + dis(*rng)) / cs;
@@ -259,13 +290,15 @@ void integrator::pixel(int x, int y) {
     sampled_wl wl { wlp };
     auto [camp, camd] = Camera::camera->get(dx, dy);
     sampled_spectrum s = Solver::path(camp, camd, wl);
+    vec c { 0., 0., 0. };
     for (int i = 0; i < Spectrum::nb_s; ++i) {
-      vec c = (s[i] / (wl.pdf[i] * Spectrum::sumY)) * Color::toXYZ(wl.lambda[i]);
-      color += c;
-      st += c[1];
+      c += s[i] / wl.pdf[i] * Color::toXYZ(wl.lambda[i]);
     }
-    if (j < Settings::min_samples) continue;
-    if (st.accurate(0.25 * Settings::variance, Settings::variance)) break;
+    c *= 1. / (Spectrum::nb_s * Spectrum::sumY);
+    color += c;
+    st += c[1];
+    if (j + 1 < Settings::min_samples) continue;
+    if (st.error() <= Settings::variance) break;
   };
   color = (1. / st.sn) * (Color::XYZtoRGB * color);
   img.write(x, y, color);
