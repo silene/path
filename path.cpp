@@ -58,17 +58,17 @@ struct path_point {
 namespace Light {
 
 struct light_sampler {
-  biased<std::pair<Light::ptr, Light::ray>> sample(Material::interaction const &from);
+  biased<std::pair<Light::ptr, Light::ray>> sample(Material::interaction const &from, point2 const &);
   double pdf(Light::ptr l, Material::interaction const &from, vec const &dir);
 };
 
-biased<std::pair<Light::ptr, Light::ray>> light_sampler::sample(Material::interaction const &from) {
+biased<std::pair<Light::ptr, Light::ray>> light_sampler::sample(Material::interaction const &from, point2 const &urv) {
   int nbl = Scene::lights.size();
   if (nbl == 0) return { { NULL, {} }, 0. };
-  std::uniform_int_distribution dis(0, nbl - 1);
-  Light::ptr l = Scene::lights[dis(*rng)];
-  std::uniform_real_distribution dis2(0., 1.);
-  auto [r, pdf] = l->sample(from.pos, from.normal, { dis2(*rng), dis2(*rng) });
+  double urv0 = urv[0] * nbl;
+  int n = std::min<int>(urv0, nbl - 1);
+  Light::ptr l = Scene::lights[n];
+  auto [r, pdf] = l->sample(from.pos, from.normal, { urv0 - n, urv[1] });
   pdf /= nbl;
   return { { l, r }, pdf };
 }
@@ -182,7 +182,7 @@ sampled_spectrum path(vec const &pos, vec const &dir, sampled_wl const &wl) {
       // partial illumination now (wrt the bxdf) and a full lighting
       // next (wrt the ray).
       curr.already_illuminated = r.specular != Material::SemiSpecular;
-      auto [lr, pdf] = Light::lights.sample(curr.pt);
+      auto [lr, pdf] = Light::lights.sample(curr.pt, { dis(*rng), dis(*rng) });
       auto &[l, r] = lr;
       if ((r.dir | curr.pt.normal) <= 1e-10 || !pdf)
         goto no_illumination;
@@ -297,7 +297,7 @@ void integrator::pixel(int x, int y) {
       if (urv >= 1.) urv -= 1.;
     }
     sampled_wl wl { wlp };
-    auto [camp, camd] = Camera::camera->get(rx, ry);
+    auto [camp, camd] = Camera::camera->get(rx, ry, { dis (*rng), dis(*rng) });
     sampled_spectrum s = Solver::path(camp, camd, wl);
     vec c { 0., 0., 0. };
     for (int i = 0; i < Spectrum::nb_s; ++i) {

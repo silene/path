@@ -161,7 +161,7 @@ namespace {
 }
 
 struct base {
-  virtual std::pair<vec, vec> get(double fx, double fy) const = 0;
+  virtual std::pair<vec, vec> get(double fx, double fy, point2 const &) const = 0;
   virtual ~base() = default;
 };
 
