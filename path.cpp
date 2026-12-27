@@ -285,14 +285,19 @@ void integrator::pixel(int x, int y) {
     int i = cells.sample(), ix = i / cs, iy = i % cs;
     double dx = (ix + dis(*rng)) / cs;
     double dy = (iy + dis(*rng)) / cs;
-    dx = (x + dx - img.width * 0.5) / wh;
-    dy = - (y + dy - img.height * 0.5) / wh;
+    double rx = (x + dx - img.width * 0.5) / wh;
+    double ry = - (y + dy - img.height * 0.5) / wh;
     //double t = dis(*rng);
     //sampled_wl wl { (1 - t) * Spectrum::min_wl + t * Spectrum::max_wl };
     std::array<biased<double>, Spectrum::nb_s> wlp;
-    for (int k = 0; k < Spectrum::nb_s; ++k) wlp[k] = wls.sample(dis(*rng));
+    double urv = dis(*rng);
+    for (int k = 0; k < Spectrum::nb_s; ++k) {
+      wlp[k] = wls.sample(urv);
+      urv += 1. / Spectrum::nb_s;
+      if (urv >= 1.) urv -= 1.;
+    }
     sampled_wl wl { wlp };
-    auto [camp, camd] = Camera::camera->get(dx, dy);
+    auto [camp, camd] = Camera::camera->get(rx, ry);
     sampled_spectrum s = Solver::path(camp, camd, wl);
     vec c { 0., 0., 0. };
     for (int i = 0; i < Spectrum::nb_s; ++i) {
