@@ -6,8 +6,6 @@
 
 #include "linalg.hpp"
 
-extern thread_local std::mt19937_64 *rng;
-
 template<class T>
 using biased = std::pair<T, double>;
 
@@ -86,6 +84,19 @@ struct icosh2 {
   double m, f, l, u, ilu, il;
   icosh2(double m_, double f_, double l_, double u_);
   biased<double> sample(double urv) const;
+};
+
+struct base {
+  virtual double next() = 0;
+  virtual point2 next2();
+  virtual void skip(int);
+  virtual ~base() = default;
+};
+
+struct uniform: base {
+  std::mt19937_64 rng;
+  uniform(int);
+  double next();
 };
 
 }

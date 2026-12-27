@@ -3,8 +3,6 @@
 
 #include "sampler.hpp"
 
-thread_local std::mt19937_64 *rng;
-
 namespace Sampler {
 
 using vec = Vector::vec;
@@ -74,6 +72,7 @@ biased<std::pair<int,int>> discrete2D::sample(double urv) const {
   return { { x, y }, px * py };
 }
 
+#if 0
 discrete_uniform::discrete_uniform(int n)
   : index(0), nb(n) {
   values.reserve(nb);
@@ -89,6 +88,7 @@ int discrete_uniform::sample() {
   }
   return v;
 }
+#endif
 
 /*
 triangle O - (1,Y) - (1,Y+dY) with Y = y/x
@@ -227,6 +227,23 @@ biased<double> icosh2::sample(double urv) const {
   double v = atanh(f * ilu * urv + il);
   double c = cosh(v);
   return { v / f + m, 1 / (c * c * ilu) };
+}
+
+point2 base::next2() {
+  return { next(), next() };
+}
+
+void base::skip(int n) {
+  for (int i = 0; i < n; ++i) next();
+}
+
+uniform::uniform(int seed)
+  : rng(seed)
+{}
+
+double uniform::next() {
+  std::uniform_real_distribution dis(0., 1.);
+  return dis(rng);
 }
 
 }
