@@ -16,8 +16,13 @@ Box::box mesh::bounds(int d, Transform::ptr t) const {
   return Box::merge(b, t->of_relative(p2));
 }
 
-Ball::ball mesh::sbounds(int, Transform::ptr t) const {
-  assert(false);
+Box::box mesh::ibounds(Transform::ptr t) const {
+  assert(t);
+  Box::box b = Box::empty;
+  for (auto const &v: vertices) {
+    b = Box::merge(b, t->of_relative(v));
+  }
+  return b;
 }
 
 bool mesh::inside(vec const &) const {

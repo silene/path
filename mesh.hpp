@@ -31,7 +31,7 @@ struct mesh: base {
   }
 
   Box::box bounds(int d, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr t) const;
+  Box::box ibounds(Transform::ptr t) const;
   bool inside(vec const &) const;
 };
 

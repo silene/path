@@ -51,29 +51,6 @@ using ptr = base const *;
 
 }
 
-namespace Solid {
-
-namespace {
-using Vector::vec;
-using Geometry::contact;
-}
-
-struct base {
-  virtual double distance(vec const &, vec const &, contact &, int) const = 0;
-  virtual bool complete(contact &, int) const = 0;
-  virtual vec snormal(contact const &co) const { return co.normal; }
-  virtual point2 uv(contact const &) const { return { 0., 0. }; }
-  virtual int subparts() const { return 1; }
-  virtual Box::box bounds(int, Transform::ptr) const = 0;
-  virtual Ball::ball sbounds(int, Transform::ptr) const = 0;
-  virtual bool inside(vec const &) const = 0;
-  virtual ~base() = default;
-};
-
-using ptr = base const *;
-
-}
-
 namespace Material {
 
 namespace {
@@ -108,6 +85,14 @@ struct base {
   virtual base const *regularize() const { return this; }
   virtual ~base() = default;
 };
+
+using ptr = base const *;
+
+}
+
+namespace Solid {
+
+struct base;
 
 using ptr = base const *;
 
@@ -155,10 +140,11 @@ struct contact {
 
 struct base {
   virtual double distance(vec const &, vec const &, Geometry::contact &, int) const = 0;
-  virtual bool validate(Geometry::contact &, int) const = 0;
+  virtual bool validate(Geometry::contact &, vec const &, int) const = 0;
   virtual contact process(Geometry::contact const &, int) const = 0;
   virtual int subparts() const = 0;
   virtual Box::box bounds(int, Transform::ptr) const = 0;
+  virtual Box::box ibounds(Transform::ptr) const = 0;
   virtual bool inside(vec const &) const = 0;
   virtual ~base() = default;
 };

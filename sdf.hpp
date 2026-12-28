@@ -165,8 +165,6 @@ struct sdf: base {
     return t ? t->bounds(b) : b;
   }
 
-  Ball::ball sbounds(int, Transform::ptr t) const;
-
   bool inside(vec const &pos) const {
     return s->distance(pos) <= 1e-5;
   }

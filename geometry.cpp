@@ -187,6 +187,7 @@ void prepare_bounds() {
   for (auto const &b: bs) {
     subobjects.push_back(subobject { b.obj, b.data });
   }
+  //print_splits(splits.size() - 1, 0);
 }
 
 #if 0
@@ -268,7 +269,7 @@ bool contact_helper::scan_range(int ib, int ie) {
       if (dd == INFINITY) { d = INFINITY; break; }
       d += dd;
       if (d >= bco.dist) break;
-      if (obj->validate(co, o.data)) break;
+      if (obj->validate(co, pos + d * dir, o.data)) break;
     }
     if (d >= bco.dist) continue;
     bco.co = co;

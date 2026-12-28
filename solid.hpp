@@ -12,6 +12,18 @@ using Vector::vec;
 using Geometry::contact;
 }
 
+struct base {
+  virtual double distance(vec const &, vec const &, contact &, int) const = 0;
+  virtual bool complete(contact &, int) const = 0;
+  virtual vec snormal(contact const &co) const { return co.normal; }
+  virtual point2 uv(contact const &) const { return { 0., 0. }; }
+  virtual int subparts() const { return 1; }
+  virtual Box::box bounds(int, Transform::ptr) const = 0;
+  virtual Box::box ibounds(Transform::ptr t) const { return bounds(0, t); }
+  virtual bool inside(vec const &) const = 0;
+  virtual ~base() = default;
+};
+
 struct sphere: base {
   vec center;
   double radius;
@@ -26,7 +38,6 @@ struct sphere: base {
 
   bool complete(contact &co, int) const;
   Box::box bounds(int, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr t) const;
   bool inside(vec const &pos) const;
 };
 
@@ -39,7 +50,6 @@ struct cylinder: base {
   double distance(vec const &pos, vec const &dir, contact &, int) const;
   bool complete(contact &co, int) const;
   Box::box bounds(int, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr t) const;
   bool inside(vec const &pos) const;
 };
 
@@ -56,63 +66,11 @@ struct plane: base {
   }
 
   Box::box bounds(int, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr t) const;
+  Box::box ibounds(Transform::ptr t) const;
   bool inside(vec const &pos) const;
 };
 
-struct union_: base {
-  ptr obj1, obj2;
-  int parts1, parts;
-
-  union_(ptr o1, ptr o2)
-    : obj1(o1), obj2(o2), parts1(obj1->subparts()),
-      parts(parts1 + obj2->subparts()) {}
-
-  double distance(vec const &pos, vec const &dir, contact &co, int p) const;
-  bool complete(contact &co, int p) const;
-  int subparts() const { return parts; }
-  Box::box bounds(int p, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr) const;
-
-  bool inside(vec const &pos) const {
-    return obj1->inside(pos) || obj2->inside(pos);
-  }
-};
-
-struct intersection: base {
-  ptr obj1, obj2;
-  int parts1, parts;
-  Box::box bnds;
-
-  intersection(ptr o1, ptr o2);
-
-  double distance(vec const &pos, vec const &dir, contact &co, int p) const;
-  bool complete(contact &co, int p) const;
-  int subparts() const { return parts; }
-  Box::box bounds(int p, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr) const;
-
-  bool inside(vec const &pos) const {
-    return obj1->inside(pos) && obj2->inside(pos);
-  }
-};
-
-struct difference: base {
-  ptr obj1, obj2;
-  int parts1, parts;
-  Box::box bnds1;
-
-  difference(ptr o1, ptr o2);
-  double distance(vec const &pos, vec const &dir, contact &co, int p) const;
-  bool complete(contact &co, int p) const;
-  int subparts() const { return parts; }
-  Box::box bounds(int p, Transform::ptr t) const;
-  Ball::ball sbounds(int, Transform::ptr) const;
-
-  bool inside(vec const &pos) const {
-    return obj1->inside(pos) && !obj2->inside(pos);
-  }
-};
+using ptr = base const *;
 
 }
 

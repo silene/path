@@ -29,11 +29,6 @@ Box::box sphere::bounds(int, Transform::ptr t) const {
   return { center - r, center + r };
 }
 
-Ball::ball sphere::sbounds(int, Transform::ptr t) const {
-  assert(t == NULL);
-  return { center, radius };
-}
-
 bool sphere::inside(vec const &pos) const {
   vec p = pos - center;
   return (p | p) - radius * radius <= 1e-10;
@@ -79,10 +74,6 @@ Box::box cylinder::bounds(int, Transform::ptr t) const {
   return b;
 }
 
-Ball::ball cylinder::sbounds(int, Transform::ptr t) const {
-  assert(false);
-}
-
 bool cylinder::inside(vec const &pos) const {
   vec p = pos - basis;
   double f = (p | axis) / (axis | axis);
@@ -119,104 +110,21 @@ Box::box plane::bounds(int, Transform::ptr t) const {
   return b;
 }
 
-Ball::ball plane::sbounds(int, Transform::ptr t) const {
-  assert(false);
+Box::box plane::ibounds(Transform::ptr t) const {
+  assert(t == NULL);
+  Box::box b = plane::bounds(0, t);
+  double d = Settings::max_depth;
+  for (int j = 0; j < 8; ++j) {
+    vec v;
+    for (int i = 0; i < 3; ++i) v[i] = j & (1 << i) ? d : -d;
+    if ((v | normal_) + dist > 0) continue;
+    b = Box::merge(b, v);
+  }
+  return b;
 }
 
 bool plane::inside(vec const &pos) const {
   return (pos | normal_) + dist <= 1e-10;
-}
-
-double union_::distance(vec const &pos, vec const &dir, contact &co, int p) const {
-  if (p < parts1) return obj1->distance(pos, dir, co, p);
-  return obj2->distance(pos, dir, co, p - parts1);
-}
-
-bool union_::complete(contact &co, int p) const {
-  if (p < parts1)
-    return obj1->complete(co, p) && !obj2->inside(co.pos);
-  return obj2->complete(co, p - parts1) && !obj1->inside(co.pos);
-}
-
-Box::box union_::bounds(int p, Transform::ptr t) const {
-  assert(t == NULL);
-  if (p < parts1) return obj1->bounds(p, t);
-  return obj2->bounds(p - parts1, t);
-}
-
-Ball::ball union_::sbounds(int, Transform::ptr) const {
-  assert(false);
-}
-
-intersection::intersection(ptr o1, ptr o2)
-  : obj1(o1), obj2(o2), parts1(obj1->subparts()),
-    parts(parts1 + obj2->subparts())
-{
-  Box::box b = Box::empty;
-  for (int n = 0; n < parts1; ++n) {
-    b = Box::merge(b, obj1->bounds(n, NULL));
-  }
-  bnds = b;
-  b = Box::empty;
-  for (int n = parts1; n < parts; ++n) {
-    b = Box::merge(b, obj2->bounds(n - parts1, NULL));
-  }
-  bnds = Box::intersect(bnds, b);
-}
-
-double intersection::distance(vec const &pos, vec const &dir, contact &co, int p) const {
-  if (p < parts1) return obj1->distance(pos, dir, co, p);
-  return obj2->distance(pos, dir, co, p - parts1);
-}
-
-bool intersection::complete(contact &co, int p) const {
-  if (p < parts1)
-    return obj1->complete(co, p) && obj2->inside(co.pos);
-  return obj2->complete(co, p - parts1) && obj1->inside(co.pos);
-}
-
-Box::box intersection::bounds(int p, Transform::ptr t) const {
-  assert(t == NULL);
-  if (p < parts1) return Box::intersect(bnds, obj1->bounds(p, t));
-  return Box::intersect(bnds, obj2->bounds(p - parts1, t));
-}
-
-Ball::ball intersection::sbounds(int, Transform::ptr) const {
-  assert(false);
-}
-
-difference::difference(ptr o1, ptr o2)
-  : obj1(o1), obj2(o2), parts1(obj1->subparts()),
-    parts(parts1 + obj2->subparts())
-{
-  Box::box b = Box::empty;
-  for (int n = 0; n < parts1; ++n) {
-    b = Box::merge(b, obj1->bounds(n, NULL));
-  }
-  bnds1 = b;
-}
-
-double difference::distance(vec const &pos, vec const &dir, contact &co, int p) const {
-  if (p < parts1) return obj1->distance(pos, dir, co, p);
-  return obj2->distance(pos, dir, co, p - parts1);
-}
-
-bool difference::complete(contact &co, int p) const {
-  if (p < parts1)
-    return obj1->complete(co, p) && !obj2->inside(co.pos);
-  if (!obj2->complete(co, p - parts1)) return false;
-  co.normal = -co.normal;
-  return obj1->inside(co.pos);
-}
-
-Box::box difference::bounds(int p, Transform::ptr t) const {
-  assert(t == NULL);
-  if (p < parts1) return obj1->bounds(p, t);
-  return Box::intersect(bnds1, obj2->bounds(p - parts1, t));
-}
-
-Ball::ball difference::sbounds(int, Transform::ptr) const {
-  assert(false);
 }
 
 }

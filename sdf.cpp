@@ -174,8 +174,4 @@ double sdf::distance(vec const &pos, vec const &dir, contact &, int) const {
   return INFINITY;
 }
 
-Ball::ball sdf::sbounds(int, Transform::ptr t) const {
-  assert(false);
-}
-
 }
