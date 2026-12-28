@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <bit>
 #include <cassert>
 
 #include "sampler.hpp"
@@ -231,15 +232,21 @@ biased<double> icosh2::sample(double urv) const {
 
 constexpr int nb_primes = 1000;
 
-static std::array<uint32_t, nb_primes> get_primes() {
-  std::array<uint32_t, nb_primes> res;
+struct prime {
+  uint32_t p, m, s;
+};
+
+static std::array<prime, nb_primes> get_primes() {
+  std::array<prime, nb_primes> res;
   std::array<uint32_t, nb_primes> sieve;
   sieve.fill(0);
-  res[0] = 2;
+  res[0] = { 2, 1, 0 };
   for (int i = 1, n = 1; n < nb_primes; ++i) {
     if (sieve[i / 32] & (1u << (i % 32))) continue;
-    int p = i * 2 + 1;
-    res[n++] = p;
+    uint32_t p = i * 2 + 1;
+    uint32_t l = std::bit_width(p - 1);
+    uint32_t m = ((uint64_t)((1 << l) - p) << 32) / p + 1;
+    res[n++] = { p, m, l - 1 };
     for (int j = 3 * p / 2; j < nb_primes * 32; j += p) {
       sieve[j / 32] |= (1u << (j % 32));
     }
@@ -247,7 +254,7 @@ static std::array<uint32_t, nb_primes> get_primes() {
   return res;
 }
 
-static std::array<uint32_t, nb_primes> primes = get_primes();
+static std::array<prime, nb_primes> primes = get_primes();
 
 // Fowler, Noll, Vo
 static uint32_t hash(uint32_t v) {
@@ -266,13 +273,17 @@ halton::halton(int s)
 }
 
 double halton::next() {
-  uint32_t p = primes[step % nb_primes];
-  double is = 1. / p, f = 1.;
+  prime const &p = primes[step % nb_primes];
+  double is = 1. / p.p, f = 1.;
   uint32_t v = start;
   uint64_t res = 0;
   while (v) {
-    res = res * p + (v % p);
-    v /= p;
+    uint32_t qq = ((uint64_t)v * p.m) >> 32;
+    uint32_t q = (qq + ((v - qq) >> 1)) >> p.s;
+    // assert(q == v / p.p);
+    // res = res * p.p + v % p.p;
+    res = (res - q) * p.p + v;
+    v = q;
     f *= is;
   }
   ++step;
