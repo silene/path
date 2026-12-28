@@ -141,11 +141,18 @@ double environment::pdf(vec const &, vec const &n, vec const &d) const {
 
 sampled_spectrum environment::get_sp(vec const &, vec const &dir, sampled_wl const &wl) const {
   auto [u, v] = Vector::from_sphere(rot * dir);
-  int x = std::min<int>(u * img->width, img->width - 1);
-  int y = std::min<int>(v * img->height, img->height - 1);
-  vec c = img->read(x, y);
-  sampled_spectrum s = strength * fromXYZ(c, wl);
-  return s;
+  double x = u * img->width, y = v * img->height;
+  int xi = std::floor(x), yi = std::floor(y);
+  int xj = xi + 1, yj = yi + 1;
+  double xf = x - xi, yf = y - yi;
+  vec co[4] = {
+    img->read(xi, yi), img->read(xj, yi),
+    img->read(xi, yj), img->read(xj, yj)
+  };
+  vec ci = (1. - xf) * co[0] + xf * co[1];
+  vec cj = (1. - xf) * co[2] + xf * co[3];
+  vec c = (1. - yf) * ci + yf * cj;
+  return strength * fromXYZ(c, wl);
 }
 
 spherical::spherical(Spectrum::ptr s, vec const &c, double r)
