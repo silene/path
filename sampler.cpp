@@ -229,6 +229,56 @@ biased<double> icosh2::sample(double urv) const {
   return { v / f + m, 1 / (c * c * ilu) };
 }
 
+constexpr int nb_primes = 1000;
+
+static std::array<uint32_t, nb_primes> get_primes() {
+  std::array<uint32_t, nb_primes> res;
+  std::array<uint32_t, nb_primes> sieve;
+  sieve.fill(0);
+  res[0] = 2;
+  for (int i = 1, n = 1; n < nb_primes; ++i) {
+    if (sieve[i / 32] & (1u << (i % 32))) continue;
+    int p = i * 2 + 1;
+    res[n++] = p;
+    for (int j = 3 * p / 2; j < nb_primes * 32; j += p) {
+      sieve[j / 32] |= (1u << (j % 32));
+    }
+  }
+  return res;
+}
+
+static std::array<uint32_t, nb_primes> primes = get_primes();
+
+// Fowler, Noll, Vo
+static uint32_t hash(uint32_t v) {
+  uint32_t r = 0x811c9dc5u;
+  for (int i = 0; i < 4; ++i) {
+    r = (r ^ (v & 255)) * 0x01000193;
+    v = v >> 8;
+  }
+  return r;
+}
+
+halton::halton(int s)
+  : step(0)
+{
+  start = hash(s);
+}
+
+double halton::next() {
+  uint32_t p = primes[step % nb_primes];
+  double is = 1. / p, f = 1.;
+  uint32_t v = start;
+  uint64_t res = 0;
+  while (v) {
+    res = res * p + (v % p);
+    v /= p;
+    f *= is;
+  }
+  ++step;
+  return res * f;
+}
+
 point2 base::next2() {
   return { next(), next() };
 }

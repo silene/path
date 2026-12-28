@@ -93,6 +93,13 @@ struct base {
   virtual ~base() = default;
 };
 
+struct halton: base {
+  uint32_t start, step;
+  halton(int);
+  double next();
+  void skip(int s) { step += s; }
+};
+
 struct uniform: base {
   std::mt19937_64 rng;
   uniform(int);

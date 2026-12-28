@@ -274,7 +274,7 @@ void integrator::pixel(int x, int y) {
   int wh = std::max(img.width, img.height);
   vec color { 0., 0., 0. };
   for (int j = 0; j < Settings::max_samples; ++j) {
-    Sampler::uniform sampler((y * img.width + x) * Settings::max_samples + j);
+    Sampler::halton sampler((y * img.width + x) * Settings::max_samples + j);
     point2 dxy = sampler.next2();
     double rx =   (x + dxy[0] - img.width  * 0.5) / wh;
     double ry = - (y + dxy[1] - img.height * 0.5) / wh;
