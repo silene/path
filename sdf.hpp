@@ -109,27 +109,6 @@ struct box: base {
   Box::box bounds() const;
 };
 
-#if 0
-struct iso: base {
-  ptr s;
-  vec center;
-  mat rotate;
-
-  iso(ptr s_, vec const &c, vec const &a, double r):
-    s(s_), center(c), rotate(Matrix::rotation(a, r)) {}
-
-  double distance(vec const &pos) const {
-    vec p = rotate * (pos - center);
-    return s->distance(p);
-  }
-
-  vec normal(vec const &pos, double d_) const {
-    vec p = rotate * (pos - center);
-    return transpose(rotate) * s->normal(p, d_);
-  }
-};
-#endif
-
 struct inflated: base {
   ptr s;
   double radius;
@@ -162,7 +141,7 @@ struct sdf: base {
 
   Box::box bounds(int, Transform::ptr t) const {
     Box::box b = s->bounds();
-    return t ? t->bounds(b) : b;
+    return t ? t->b_of_relative(b) : b;
   }
 
   bool inside(vec const &pos) const {

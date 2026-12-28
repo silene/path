@@ -51,7 +51,7 @@ std::vector<Object::ptr> objects {
       new Solid::file_mesh { "objs/stanford-bunny.obj" },
       new Material::thin_refractive { 1.3,
         new Material::lambertian { new Spectrum::uniform { 0.9 } } } },
-    new Transform::iso { { 1.5, -1. - 19. * 0.032987, -1.2 }, 19., { 0., 1., 0. }, 1. } },
+    Transform::iso ({ 1.5, -1. - 19. * 0.032987, -1.2 }, 19., { 0., 1., 0. }, 1.) },
 };
 
 }

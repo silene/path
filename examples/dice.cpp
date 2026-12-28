@@ -93,7 +93,7 @@ std::vector<Object::ptr> objects {
             new SDF::sphere { { 0., 0.2, 1.1 }, 0.15 },
             new SDF::sphere { { 0.4, 0.2, 1.1 }, 0.15 }, } }, },
       new Material::lambertian { new Spectrum::xyY { 0.56, 0.38, 0.9 } } },
-    new Transform::iso { { 0., 0., 0. }, 1., { 0., 1., 0. }, -1.05 } },
+    Transform::iso ({ 0., 0., 0. }, 1., { 0., 1., 0. }, -1.05) },
 };
 
 }

@@ -150,4 +150,76 @@ mat rotation_zy(vec const &z, vec const &y) {
   return { q[0], r[0], p[0], q[1], r[1], p[1], q[2], r[2], p[2] };
 }
 
+mat4 operator*(mat4 const &m, mat4 const &n) {
+  mat4 r;
+  for (int i = 0; i < 4; ++i) {
+    for (int j = 0; j < 4; ++j) {
+      double v = 0.;
+      for (int k = 0; k < 4; ++k) {
+        v += m[4 * i + k] * n[4 * k + j];
+      }
+      r[4 * i + j] = v;
+    }
+  }
+  return r;
+}
+
+vec mul_p(mat4 const &m, vec const &v) {
+  std::array<double,4> r {
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2] + m[3],
+    m[4] * v[0] + m[5] * v[1] + m[6] * v[2] + m[7],
+    m[8] * v[0] + m[9] * v[1] + m[10] * v[2] + m[11],
+    m[12] * v[0] + m[13] * v[1] + m[14] * v[2] + m[15] };
+  if (r[3] == 1.) return { r[0], r[1], r[2] };
+  double f = 1. / r[3];
+  return { r[0] * f, r[2] * f, r[2] * f };
+}
+
+vec mul_d(mat4 const &m, vec const &v) {
+  return {
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[4] * v[0] + m[5] * v[1] + m[6] * v[2],
+    m[8] * v[0] + m[9] * v[1] + m[10] * v[2] };
+}
+
+vec mul_n(mat4 const &m, vec const &v) {
+  return {
+    m[0] * v[0] + m[4] * v[1] + m[8] * v[2],
+    m[1] * v[0] + m[5] * v[1] + m[9] * v[2],
+    m[2] * v[0] + m[6] * v[1] + m[10] * v[2] };
+}
+
+mat4 translate(vec const &p) {
+  return {
+    1., 0., 0., p[0],
+    0., 1., 0., p[1],
+    0., 0., 1., p[2],
+    0., 0., 0., 1. };
+}
+
+mat4 scale(vec const &p) {
+  return {
+    p[0], 0., 0., 0.,
+    0., p[1], 0., 0.,
+    0., 0., p[2], 0.,
+    0., 0., 0., 1. };
+}
+
+mat4 scale(double s) {
+  return {
+    s, 0., 0., 0.,
+    0., s, 0., 0.,
+    0., 0., s, 0.,
+    0., 0., 0., 1. };
+}
+
+mat4 rotate(vec const &r, double a) {
+  mat m = rotation(r, a);
+  return {
+    m[0], m[1], m[2], 0.,
+    m[3], m[4], m[5], 0.,
+    m[6], m[7], m[8], 0.,
+    0., 0., 0., 1. };
+}
+
 }

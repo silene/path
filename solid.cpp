@@ -91,17 +91,18 @@ double plane::distance(vec const &pos, vec const &dir, contact &, int) const {
 }
 
 Box::box plane::bounds(int, Transform::ptr t) const {
-  assert(t == NULL);
+  vec tn = t ? t->n_of_relative(normal_) : normal_;
+  double td = t ? (normal_ | t->p_to_relative({ 0., 0., 0. })) + dist : dist;
   Box::box b = Box::empty;
   double d = Settings::max_depth;
   for (int i = 0; i < 3; ++i) {
-    if (normal_[i] == 0) continue;
+    if (tn[i] == 0) continue;
     for (int j = 0; j < 4; ++j) {
       vec v { d, d, d };
       v[i] = 0.;
       if (j & 1) { v[(i + 1) % 3] = -d; }
       if (j & 2) { v[(i + 2) % 3] = -d; }
-      v[i] = - ((v | normal_) + dist) / normal_[i];
+      v[i] = - ((v | tn) + td) / tn[i];
       if (v[i] < -d) continue;
       if (v[i] > d) continue;
       b = Box::merge(b, v);
@@ -111,13 +112,13 @@ Box::box plane::bounds(int, Transform::ptr t) const {
 }
 
 Box::box plane::ibounds(Transform::ptr t) const {
-  assert(t == NULL);
   Box::box b = plane::bounds(0, t);
   double d = Settings::max_depth;
   for (int j = 0; j < 8; ++j) {
     vec v;
     for (int i = 0; i < 3; ++i) v[i] = j & (1 << i) ? d : -d;
-    if ((v | normal_) + dist > 0) continue;
+    vec w = t ? t->p_to_relative(v) : v;
+    if ((w | normal_) + dist > 0) continue;
     b = Box::merge(b, v);
   }
   return b;

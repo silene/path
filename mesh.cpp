@@ -12,15 +12,15 @@ Box::box mesh::bounds(int d, Transform::ptr t) const {
   assert(t);
   std::array<int, 3> const &f = facets[d];
   vec const &p0 = vertices[f[0]], &p1 = vertices[f[1]], &p2 = vertices[f[2]];
-  Box::box b = Box::merge(t->of_relative(p0), t->of_relative(p1));
-  return Box::merge(b, t->of_relative(p2));
+  Box::box b = Box::merge(t->p_of_relative(p0), t->p_of_relative(p1));
+  return Box::merge(b, t->p_of_relative(p2));
 }
 
 Box::box mesh::ibounds(Transform::ptr t) const {
   assert(t);
   Box::box b = Box::empty;
   for (auto const &v: vertices) {
-    b = Box::merge(b, t->of_relative(v));
+    b = Box::merge(b, t->p_of_relative(v));
   }
   return b;
 }

@@ -42,30 +42,33 @@ void inflate(ball &b, vec const &v);
 
 namespace Transform {
 
+namespace {
+
 using Vector::vec;
 using Matrix::mat;
+using Matrix::mat4;
 using Box::box;
 
-struct iso {
-  vec center;
-  double scale, iscale;
-  mat rotate;
-  iso(vec const &c, double sc, vec const &a, double r);
+}
 
-  vec to_relative(vec const &pos) const;
-  vec of_relative(vec const &pos) const;
-  box bounds(box const &b) const;
-
-  vec to_relative_d(vec const &dir) const {
-    return rotate * dir;
-  }
-
-  vec of_relative_d(vec const &dir) const {
-    return transpose(rotate) * dir;
-  }
+struct transform {
+  mat4 mto, mof;
+  vec p_to_relative(vec const &p) const { return mul_p(mto, p); }
+  vec p_of_relative(vec const &p) const { return mul_p(mof, p); }
+  vec d_to_relative(vec const &d) const { return mul_d(mto, d); }
+  vec n_of_relative(vec const &n) const { return normalize(mul_n(mto, n)); }
+  box b_of_relative(box const &b) const;
 };
 
-using ptr = iso const *;
+transform scale(double);
+transform scale(vec const &);
+transform rotate(vec const &, double);
+transform translate(vec const &);
+transform operator*(transform const &, transform const &);
+
+transform *iso(vec const &c, double s, vec const &r, double a);
+
+using ptr = transform const *;
 
 }
 

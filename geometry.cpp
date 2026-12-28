@@ -62,28 +62,41 @@ void inflate(ball &b, vec const &v) {
 
 namespace Transform {
 
-iso::iso(vec const &c, double sc, vec const &a, double r):
-  center(c), scale(sc), iscale(1 / sc), rotate(Matrix::rotation(a, r))
-{}
-
-vec iso::to_relative(vec const &pos) const {
-  return iscale * (rotate * (pos - center));
-}
-
-vec iso::of_relative(vec const &pos) const {
-  return scale * (transpose(rotate) * pos) + center;
-}
-
-box iso::bounds(box const &b) const {
+box transform::b_of_relative(box const &b) const {
   box r = Box::empty;
   for (int i = 0; i < 8; ++i) {
     vec v;
     for (int j = 0; j < 3; ++j) {
       v[j] = (i & (1 << j)) ? b.p2[j] : b.p1[j];
     }
-    r = Box::merge(r, of_relative(v));
+    r = Box::merge(r, p_of_relative(v));
   }
   return r;
+}
+
+transform scale(double s) {
+  return { Matrix::scale(1. / s), Matrix::scale(s) };
+}
+
+transform scale(vec const &s) {
+  return { Matrix::scale({ 1. / s[0], 1. / s[1], 1. / s[2] }), Matrix::scale(s) };
+}
+
+transform rotate(vec const &r, double a) {
+  return { Matrix::rotate(r, a), Matrix::rotate(r, -a) };
+}
+
+transform translate(vec const &v) {
+  return { Matrix::translate(-v), Matrix::translate(v) };
+}
+
+transform operator*(transform const &t1, transform const &t2) {
+  return { t2.mto * t1.mto, t1.mof * t2.mof };
+}
+
+
+transform *iso(vec const &c, double s, vec const &r, double a) {
+  return new transform(translate(c) * scale(s) * rotate(r, a));
 }
 
 }

@@ -93,7 +93,7 @@ std::vector<Object::ptr> objects {
           return 0.15 * tanh(30 * julia_dist(jc, x, y));
         }, N },
       new Material::lambertian { new Spectrum::from_texture(draw_julia()) } },
-    new Transform::iso { { 0., 0., 0. }, 4., { 0., 1., 0. }, 0. } },
+    Transform::iso ({ 0., 0., 0. }, 4., { 0., 1., 0. }, 0.) },
 };
 
 }

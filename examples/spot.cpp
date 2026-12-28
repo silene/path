@@ -45,7 +45,7 @@ std::vector<Object::ptr> objects {
       new Solid::file_mesh { "objs/spot.obj" },
       new Material::lambertian {
         new Spectrum::from_texture(new Image::ppm("objs/spot.ppm")) } },
-    new Transform::iso { { 0., -1. - 1.8 * -0.736784, -1.2 }, 1.8, { 0., 1., 0. }, -0.7 } },
+    Transform::iso({ 0., -1. - 1.8 * -0.736784, -1.2 }, 1.8, { 0., 1., 0. }, -0.7) },
 };
 
 }

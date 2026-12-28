@@ -20,36 +20,37 @@ contact simple::process(Geometry::contact const &co, int) const {
 }
 
 double transformed::distance(vec const &p, vec const &d, Geometry::contact &co, int data) const {
-  vec p2 = transf->to_relative(p);
-  vec d2 = transf->to_relative_d(d);
-  double v = ptr->distance(p2, d2, co, data);
-  return v * transf->scale;
+  vec p2 = transf->p_to_relative(p);
+  vec d2 = transf->d_to_relative(d);
+  return ptr->distance(p2, d2, co, data);
 }
 
 bool transformed::validate(Geometry::contact &co, vec const &p, int data) const {
-  vec p2 = transf->to_relative(p);
+  vec p2 = transf->p_to_relative(p);
   return ptr->validate(co, p2, data);
 }
 
 contact transformed::process(Geometry::contact const &co, int data) const {
   contact res = ptr->process(co, data);
-  res.normal = transf->of_relative_d(res.normal);
-  res.snormal = transf->of_relative_d(res.snormal);
+  res.normal = transf->n_of_relative(res.normal);
+  res.snormal = transf->n_of_relative(res.snormal);
   return res;
 }
 
 Box::box transformed::bounds(int data, Transform::ptr t) const {
-  assert(t == NULL); // TODO
-  return ptr->bounds(data, transf);
+  if (!t) return ptr->bounds(data, transf);
+  Transform::transform tr = *t * *transf;
+  return ptr->bounds(data, &tr);
 }
 
 Box::box transformed::ibounds(Transform::ptr t) const {
-  assert(t == NULL); // TODO
-  return ptr->ibounds(transf);
+  if (!t) return ptr->ibounds(transf);
+  Transform::transform tr = *t * *transf;
+  return ptr->ibounds(&tr);
 }
 
 bool transformed::inside(vec const &p) const {
-  return ptr->inside(transf->to_relative(p));
+  return ptr->inside(transf->p_to_relative(p));
 }
 
 union_::union_(ptr o1, ptr o2)

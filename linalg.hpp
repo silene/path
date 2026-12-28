@@ -93,7 +93,11 @@ vec to_sphere(point2 const &uv);
 
 namespace Matrix {
 
+namespace {
+
 using Vector::vec;
+
+}
 
 struct mat: std::array<double, 9> {};
 
@@ -105,6 +109,18 @@ mat diag(double a, double b, double c);
 mat transpose(mat const &m);
 mat rotation(vec const &v, double a);
 mat rotation_zy(vec const &z, vec const &y);
+
+struct mat4: std::array<double, 16> {};
+
+mat4 operator*(mat4 const &m, mat4 const &n);
+vec mul_p(mat4 const &m, vec const &p);
+vec mul_d(mat4 const &m, vec const &d);
+vec mul_n(mat4 const &m, vec const &d);
+
+mat4 translate(vec const &);
+mat4 rotate(vec const &, double a);
+mat4 scale(double);
+mat4 scale(vec const &);
 
 }
 
