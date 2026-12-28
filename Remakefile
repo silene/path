@@ -2,7 +2,7 @@ CXX = g++
 CXXFLAGS = -Wall -g -std=c++20 -O2 -ftree-vectorize -march=native
 REMAKE = remake
 
-FILES = base camera color debug geometry image light linalg material mesh path sampler solid sdf
+FILES = base camera color debug geometry image light linalg material mesh object path sampler solid sdf
 
 EXAMPLES = bunny dice julia spheres spot
 

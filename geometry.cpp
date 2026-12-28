@@ -175,11 +175,11 @@ int split_objs(std::vector<boxed_subobject> &bs, int ib, int ie, int ax, int axm
 
 void prepare_bounds() {
   std::vector<boxed_subobject> bs;
-  for (auto const &o: Scene::objects) {
+  for (Object::ptr const &o: Scene::objects) {
     int on = &o - &Scene::objects[0];
-    int n = o.solid->subparts();
+    int n = o->subparts();
     for (int i = 0; i < n; ++i) {
-      box b = o.solid->bounds(i, o.transf);
+      box b = o->bounds(i, NULL);
       bs.push_back(boxed_subobject { on, i, b });
     }
   }
@@ -257,31 +257,23 @@ bool contact_helper::scan_range(int ib, int ie) {
   full_contact &bco = co;
   for (int i = ib; i < ie; ++i) {
     subobject const &o = subobjects[i];
-    object const &obj = Scene::objects[o.obj];
+    Object::ptr obj = Scene::objects[o.obj];
     ++dbg->solids;
-    vec pos2 = pos, dir2 = dir;
-    if (obj.transf) {
-      pos2 = obj.transf->to_relative(pos);
-      dir2 = obj.transf->to_relative_d(dir);
-    }
     contact co;
-    double d, d2 = 0.;
+    double d = 0.;
     for (;;) {
-      d2 += 1e-6;
-      double dd = obj.solid->distance(pos2 + d2 * dir2, dir2, co, o.data);
+      d += 1e-6;
+      double dd = obj->distance(pos + d * dir, dir, co, o.data);
       if (dd <= 1e-10) continue;
       if (dd == INFINITY) { d = INFINITY; break; }
-      d2 += dd;
-      d = d2;
-      if (obj.transf) d *= obj.transf->scale;
+      d += dd;
       if (d >= bco.dist) break;
-      co.pos = pos2 + d2 * dir2;
-      if (obj.solid->complete(co, o.data)) break;
+      if (obj->validate(co, o.data)) break;
     }
     if (d >= bco.dist) continue;
     bco.co = co;
     bco.dist = d;
-    bco.obj = &obj;
+    bco.obj = obj;
     bco.data = o.data;
     res = true;
   }

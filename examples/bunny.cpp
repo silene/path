@@ -4,6 +4,7 @@
 #include "light.hpp"
 #include "material.hpp"
 #include "mesh.hpp"
+#include "object.hpp"
 #include "path.hpp"
 #include "solid.hpp"
 
@@ -41,13 +42,15 @@ std::vector<Light::ptr> lights {
   new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.4, 3.8 }
 };
 
-std::vector<object> objects {
-  { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.47, 0.38, 0.6 } },
-    NULL },
-  { new Solid::file_mesh { "objs/stanford-bunny.obj" },
-    new Material::thin_refractive { 1.3,
-      new Material::lambertian { new Spectrum::uniform { 0.9 } }, },
+std::vector<Object::ptr> objects {
+  new Object::simple {
+    new Solid::plane { { 0., 1., 0. }, 1. },
+    new Material::lambertian { new Spectrum::xyY { 0.47, 0.38, 0.6 } } },
+  new Object::transformed {
+    new Object::simple {
+      new Solid::file_mesh { "objs/stanford-bunny.obj" },
+      new Material::thin_refractive { 1.3,
+        new Material::lambertian { new Spectrum::uniform { 0.9 } } } },
     new Transform::iso { { 1.5, -1. - 19. * 0.032987, -1.2 }, 19., { 0., 1., 0. }, 1. } },
 };
 

@@ -71,7 +71,11 @@ using ptr = iso const *;
 
 point2 toUV(Vector::vec const &p, Vector::vec const &q, Vector::vec const &r);
 
-struct object;
+namespace Object {
+
+struct base;
+
+}
 
 namespace Geometry {
 
@@ -88,7 +92,7 @@ struct contact {
 struct full_contact {
   contact co;
   double dist = INFINITY;
-  object const *obj = NULL;
+  Object::base const *obj = NULL;
   int data;
 };
 

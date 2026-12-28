@@ -141,16 +141,36 @@ using ptr = base const *;
 
 }
 
-struct object {
-  Solid::ptr solid;
+namespace Object {
+
+namespace {
+using Vector::vec;
+}
+
+struct contact {
+  vec normal, snormal;
+  point2 uv;
   Material::ptr material;
-  Transform::ptr transf;
 };
+
+struct base {
+  virtual double distance(vec const &, vec const &, Geometry::contact &, int) const = 0;
+  virtual bool validate(Geometry::contact &, int) const = 0;
+  virtual contact process(Geometry::contact const &, int) const = 0;
+  virtual int subparts() const = 0;
+  virtual Box::box bounds(int, Transform::ptr) const = 0;
+  virtual bool inside(vec const &) const = 0;
+  virtual ~base() = default;
+};
+
+using ptr = base const *;
+
+}
 
 namespace Scene {
 
 extern std::vector<Light::ptr> lights;
-extern std::vector<object> objects;
+extern std::vector<Object::ptr> objects;
 
 }
 

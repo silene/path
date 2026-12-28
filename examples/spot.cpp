@@ -4,6 +4,7 @@
 #include "light.hpp"
 #include "material.hpp"
 #include "mesh.hpp"
+#include "object.hpp"
 #include "path.hpp"
 #include "solid.hpp"
 
@@ -35,13 +36,15 @@ std::vector<Light::ptr> lights {
  * https://www.cs.cmu.edu/~kmcrane/Projects/ModelRepository/
  */
 
-std::vector<object> objects {
-  { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.32, 0.55, 0.1 } },
-    NULL },
-  { new Solid::file_mesh { "objs/spot.obj" },
+std::vector<Object::ptr> objects {
+  new Object::simple {
+    new Solid::plane { { 0., 1., 0. }, 1. },
+    new Material::lambertian { new Spectrum::xyY { 0.32, 0.55, 0.1 } } },
+  new Object::transformed {
+    new Object::simple {
+      new Solid::file_mesh { "objs/spot.obj" },
       new Material::lambertian {
-        new Spectrum::from_texture(new Image::ppm("objs/spot.ppm")) },
+        new Spectrum::from_texture(new Image::ppm("objs/spot.ppm")) } },
     new Transform::iso { { 0., -1. - 1.8 * -0.736784, -1.2 }, 1.8, { 0., 1., 0. }, -0.7 } },
 };
 

@@ -7,6 +7,7 @@
 #include "light.hpp"
 #include "material.hpp"
 #include "mesh.hpp"
+#include "object.hpp"
 #include "path.hpp"
 
 namespace Settings {
@@ -83,14 +84,15 @@ std::vector<Light::ptr> lights {
     new Spectrum::blackbody { 0.15, 6500 } },
 };
 
-std::vector<object> objects {
-  { new Solid::square_mesh {
-      [](double u, double v) {
-        double x = (u - 0.5) * js + jx, y = (v - 0.5) * js + jy;
-        return 0.15 * tanh(30 * julia_dist(jc, x, y));
-      }, N },
-    // new Material::lambertian { new Spectrum::uniform { 0.9 } },
-    new Material::lambertian { new Spectrum::from_texture(draw_julia()) },
+std::vector<Object::ptr> objects {
+  new Object::transformed {
+    new Object::simple {
+      new Solid::square_mesh {
+        [](double u, double v) {
+          double x = (u - 0.5) * js + jx, y = (v - 0.5) * js + jy;
+          return 0.15 * tanh(30 * julia_dist(jc, x, y));
+        }, N },
+      new Material::lambertian { new Spectrum::from_texture(draw_julia()) } },
     new Transform::iso { { 0., 0., 0. }, 4., { 0., 1., 0. }, 0. } },
 };
 

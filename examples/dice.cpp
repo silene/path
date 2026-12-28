@@ -3,6 +3,7 @@
 #include "debug.hpp"
 #include "light.hpp"
 #include "material.hpp"
+#include "object.hpp"
 #include "path.hpp"
 #include "sdf.hpp"
 #include "solid.hpp"
@@ -56,40 +57,42 @@ std::vector<Light::ptr> lights {
     Vector::normalize({ -0.2, 0.8, -0.3 }) },
 };
 
-std::vector<object> objects {
-  { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.25, 0.55, 0.4 } },
-    NULL },
-  { new Solid::plane { Vector::normalize ({ 1., 0., -1. }), 2.5 },
-    new Material::lambertian { new Spectrum::uniform { 0.9 } },
-    NULL },
-  { new Solid::plane { Vector::normalize ({ -1., 0., -1. }), 2.5 },
-    new Material::reflective { &silver_n, &silver_k },
-    NULL },
-  { new Solid::sdf {
+std::vector<Object::ptr> objects {
+  new Object::simple {
+    new Solid::plane { { 0., 1., 0. }, 1. },
+    new Material::lambertian { new Spectrum::xyY { 0.25, 0.55, 0.4 } } },
+  new Object::simple {
+    new Solid::plane { Vector::normalize ({ 1., 0., -1. }), 2.5 },
+    new Material::lambertian { new Spectrum::uniform { 0.9 } } },
+  new Object::simple {
+    new Solid::plane { Vector::normalize ({ -1., 0., -1. }), 2.5 },
+    new Material::reflective { &silver_n, &silver_k } },
+  new Object::simple {
+    new Solid::sdf {
       new SDF::smooth_union { 0.25,
         new SDF::sphere { { 2., -0.4, -1.2 }, 0.6 },
         new SDF::sphere { { 2., 0.4, -1.2 }, 0.3 } } },
-    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } },
-    NULL },
-  { new Solid::sdf {
-      new SDF::difference {
-        new SDF::inflated { 0.3,
-          new SDF::box { { 0., 0., 0. }, { 0.7, 0.7, 0.7 } } },
-        new SDF::union_ {
-          new SDF::sphere { { 0., 0., -1.1 }, 0.15 },
-          new SDF::sphere { { 0.3, 1.1, 0.3 }, 0.15 },
-          new SDF::sphere { { -0.3, 1.1, -0.3 }, 0.15 },
-          new SDF::sphere { { 1.1, -0.4, 0.4 }, 0.15 },
-          new SDF::sphere { { 1.1, 0., 0. }, 0.15 },
-          new SDF::sphere { { 1.1, 0.4, -0.4 }, 0.15 },
-          new SDF::sphere { { -0.4, -0.2, 1.1 }, 0.15 },
-          new SDF::sphere { { 0., -0.2, 1.1 }, 0.15 },
-          new SDF::sphere { { 0.4, -0.2, 1.1 }, 0.15 },
-          new SDF::sphere { { -0.4, 0.2, 1.1 }, 0.15 },
-          new SDF::sphere { { 0., 0.2, 1.1 }, 0.15 },
-          new SDF::sphere { { 0.4, 0.2, 1.1 }, 0.15 }, } }, },
-    new Material::lambertian { new Spectrum::xyY { 0.56, 0.38, 0.9 } },
+    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } } },
+  new Object::transformed {
+    new Object::simple {
+      new Solid::sdf {
+        new SDF::difference {
+          new SDF::inflated { 0.3,
+            new SDF::box { { 0., 0., 0. }, { 0.7, 0.7, 0.7 } } },
+          new SDF::union_ {
+            new SDF::sphere { { 0., 0., -1.1 }, 0.15 },
+            new SDF::sphere { { 0.3, 1.1, 0.3 }, 0.15 },
+            new SDF::sphere { { -0.3, 1.1, -0.3 }, 0.15 },
+            new SDF::sphere { { 1.1, -0.4, 0.4 }, 0.15 },
+            new SDF::sphere { { 1.1, 0., 0. }, 0.15 },
+            new SDF::sphere { { 1.1, 0.4, -0.4 }, 0.15 },
+            new SDF::sphere { { -0.4, -0.2, 1.1 }, 0.15 },
+            new SDF::sphere { { 0., -0.2, 1.1 }, 0.15 },
+            new SDF::sphere { { 0.4, -0.2, 1.1 }, 0.15 },
+            new SDF::sphere { { -0.4, 0.2, 1.1 }, 0.15 },
+            new SDF::sphere { { 0., 0.2, 1.1 }, 0.15 },
+            new SDF::sphere { { 0.4, 0.2, 1.1 }, 0.15 }, } }, },
+      new Material::lambertian { new Spectrum::xyY { 0.56, 0.38, 0.9 } } },
     new Transform::iso { { 0., 0., 0. }, 1., { 0., 1., 0. }, -1.05 } },
 };
 

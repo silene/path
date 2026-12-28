@@ -3,6 +3,7 @@
 #include "debug.hpp"
 #include "light.hpp"
 #include "material.hpp"
+#include "object.hpp"
 #include "path.hpp"
 #include "solid.hpp"
 
@@ -72,29 +73,29 @@ std::vector<Light::ptr> lights {
     new Spectrum::blackbody { 0.15, 6500 } },
 };
 
-std::vector<object> objects {
-  { new Solid::plane { { 0., 1., 0. }, 1. },
-    new Material::lambertian { new Spectrum::xyY { 0.25, 0.72, 0.6 } },
-    NULL },
-  { new Solid::sphere { { 0.2, 0., -1.2 }, 1. },
-    new Material::reflective { &gold_n, &gold_k },
-    NULL },
-  { new Solid::sphere { { 2.3, -0.1, -1. }, 0.9 },
+std::vector<Object::ptr> objects {
+  new Object::simple {
+    new Solid::plane { { 0., 1., 0. }, 1. },
+    new Material::lambertian { new Spectrum::xyY { 0.25, 0.72, 0.6 } } },
+  new Object::simple {
+    new Solid::sphere { { 0.2, 0., -1.2 }, 1. },
+    new Material::reflective { &gold_n, &gold_k } },
+  new Object::simple {
+    new Solid::sphere { { 2.3, -0.1, -1. }, 0.9 },
     new Material::thin_refractive { 1.3,
-      new Material::lambertian { new Spectrum::xyY { 0.12, 0.2, 0.9 } }, },
-    NULL },
-  { new Solid::sphere { { 1.1, 0., 0.7 }, 1. },
-    new Material::reflective { &silver_n, &silver_k },
-    NULL },
-  { new Solid::sphere { { 1.3, -0.5, -2. }, 0.5 },
-    new Material::refractive { 1.2 },
-    NULL },
-  { new Solid::sphere { { 0.1, -0.5, -2.5 }, 0.5 },
-    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } },
-    NULL },
-  { new Solid::sphere { { 2.4, -0.5, -2.5 }, 0.5 },
-    new Material::lambertian { new Spectrum::xyY { 0.68, 0.32, 0.9 } },
-    NULL },
+      new Material::lambertian { new Spectrum::xyY { 0.12, 0.2, 0.9 } } } },
+  new Object::simple {
+    new Solid::sphere { { 1.1, 0., 0.7 }, 1. },
+    new Material::reflective { &silver_n, &silver_k } },
+  new Object::simple {
+    new Solid::sphere { { 1.3, -0.5, -2. }, 0.5 },
+    new Material::refractive { 1.2 } },
+  new Object::simple {
+    new Solid::sphere { { 0.1, -0.5, -2.5 }, 0.5 },
+    new Material::lambertian { new Spectrum::xyY { 0.43, 0.5, 0.9 } } },
+  new Object::simple {
+    new Solid::sphere { { 2.4, -0.5, -2.5 }, 0.5 },
+    new Material::lambertian { new Spectrum::xyY { 0.68, 0.32, 0.9 } } },
 };
 
 }

@@ -15,6 +15,7 @@
 #include "light.hpp"
 #include "linalg.hpp"
 #include "material.hpp"
+#include "object.hpp"
 #include "path.hpp"
 #include "sampler.hpp"
 
@@ -89,7 +90,7 @@ void prepare_lights() {
     if (p->surrounding) surrounding_lights.push_back(p);
     Light::spherical const *l = dynamic_cast<Light::spherical const *>(p);
     if (!l) continue;
-    Scene::objects.push_back({ l->sph, new Material::emissive(l), NULL });
+    Scene::objects.push_back(new Object::simple { l->sph, new Material::emissive(l) });
   }
   // Uniform lights are better left out of sampling.
   Scene::lights.erase(
@@ -127,14 +128,14 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
   path_point prev { { pos }, dir, 0., false };
   for (int step = 0; step < Settings::max_steps; ++step) {
     ++dbg->rays;
-    Geometry::full_contact co = Geometry::find_contact(prev.pt.pos, prev.inc, INFINITY);
-    if (!co.obj) {
+    Geometry::full_contact fco = Geometry::find_contact(prev.pt.pos, prev.inc, INFINITY);
+    if (!fco.obj) {
       for (Light::ptr l: surrounding_lights) {
         color += fact * handle_light(wl, prev, l);
       }
       break;
     };
-    object const &obj = *co.obj;
+    Object::contact co = fco.obj->process(fco.co, fco.data);
     //if (step == 0) { color += sampled_spectrum(1.); break; }
     /*
     double attn = log(dis(*rng)) / -0.01;
@@ -145,14 +146,12 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
     }
     */
     path_point curr {
-      { prev.pt.pos + co.dist * prev.inc,
-        obj.solid->snormal(co.co),
-        -prev.inc },
+      { prev.pt.pos + fco.dist * prev.inc,
+        co.snormal,
+        -prev.inc,
+        co.uv },
       vec(), 0., false };
-    if (obj.transf)
-      curr.pt.normal = obj.transf->of_relative_d(curr.pt.normal);
-    curr.pt.uv = obj.solid->uv(co.co);
-    Material::ptr mat = obj.material;
+    Material::ptr mat = co.material;
     if (mat->kind != Material::Transmitive && (curr.pt.out | curr.pt.normal) < 1e-10) break;
     if (mat->kind == Material::Emissive) {
       Material::emissive const *me = dynamic_cast<Material::emissive const *>(mat);
@@ -166,7 +165,7 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
     if (!pdf) break;
     curr.inc = r.dir;
     curr.pdf = pdf;
-    curr.pt.pos += std::copysign(1e-6, (curr.inc | curr.pt.normal)) * curr.pt.normal;
+    curr.pt.pos += std::copysign(1e-6, (curr.inc | co.normal)) * co.normal;
     if (r.specular == Material::Diffuse)
       r.sp *= (curr.inc | curr.pt.normal);
     if (Settings::shadows == Settings::None || r.specular == Material::Specular || !mat->has_bxdf) {
@@ -187,9 +186,9 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
       sampled_spectrum sp = l->get_sp(curr.pt.pos, r.dir, wl);
       if (sp.zero()) goto no_illumination;
       ++dbg->irays;
-      Geometry::full_contact co = Geometry::find_contact(curr.pt.pos, r.dir, r.dist);
-      if (co.obj && co.dist < r.dist) {
-        Material::ptr mo = co.obj->material;
+      Geometry::full_contact lco = Geometry::find_contact(curr.pt.pos, r.dir, r.dist);
+      if (lco.obj && lco.dist < r.dist) {
+        Material::ptr mo = lco.obj->process(lco.co, lco.data).material;
         if (mo->kind != Material::Emissive) goto no_illumination;
         Material::emissive const *me = dynamic_cast<Material::emissive const *>(mo);
         if (me->light != l) goto no_illumination;
@@ -209,7 +208,6 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
     prev = curr;
     prev.inc = r.dir;
     all_specular &= r.specular != Material::Diffuse;
-    if (mat != obj.material) delete mat;
     if (step < Settings::min_steps) continue;
     double mag = *std::max_element(fact.begin(), fact.end());
     assert(mag >= 0);
