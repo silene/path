@@ -25,12 +25,45 @@ vec to_octahedron(point2 const &uv) {
 }
 
 /*
-For |v| <= u <= 1,
-r = u,
-p = pi/4 v/u
-x = cos p * r sqrt(2 - r²)
-y = 1 - r²
-z = sin p * r sqrt(2 - r²)
+(clockwise sectors of angle pi/4)
+sector 0: r = x pos, t in +0 to +1, final in 0 to 1
+sector 1: r = y pos, t in +1 to +2, final in 1 to 2
+sector 2: r = y pos, t in +2 to +3, final in 2 to 3
+sector 3: r = x neg, t in -1 to -0, final in 3 to 4
+sector 4: r = x neg, t in +0 to +1, final in 4 to 5
+sector 5: r = y neg, t in +1 to +2, final in 5 to 6
+sector 6: r = y neg, t in +2 to +3, final in 6 to 7
+sector 7: r = x pos, t in -1 to -0, final in 7 to 8
+
+triangle O - (1,Y) - (1,Y+dY) with Y = y/x
+gets mapped to
+triangle O - (cos t, sin t) - (cos (t + dt), sin (t + dt)) for some t
+
+equality of relative areas -> dY/8 = dt/2pi
+t = pi/4 Y = pi/4 y/x
+*/
+
+point2 to_disk(point2 const &uv) {
+  double x = 2. * uv[0] - 1., y = 2. * uv[1] - 1.;
+  if (x == 0 && y == 0) return { 0., 0. };
+  double r, t;
+  if (std::abs(y) > std::abs(x)) {
+    r = y;
+    t = 2. - x / y;
+  } else {
+    r = x;
+    t = y / x;
+  }
+  if (r == 0.) return { 0., 0. };
+  t *= M_PI * 0.25;
+  return { r * cos(t), r * sin(t) };
+}
+
+/*
+A_sph(z >= Z) = int_(cos t >= Z) 2pi sin t dt = 2pi (1 - Z)
+A_dsk(r <= R) = pi R²
+equal area means A_dsk/pi = A_sph/2pi
+so R = sqrt(1 - Z) and Z = 1 - R²
 */
 
 point2 from_hemisphere(vec const &dir) {
@@ -48,16 +81,18 @@ point2 from_hemisphere(vec const &dir) {
 
 vec to_hemisphere(point2 const &uv) {
   double u = uv[0] * 2. - 1., v = uv[1] * 2. - 1.;
-  double r = std::abs(u), p = std::abs(v);
-  bool s = p > r;
-  if (s) std::swap(p, r);
+  double r, t;
+  if (std::abs(v) > std::abs(u)) {
+    r = v;
+    t = 2. - u / v;
+  } else {
+    r = u;
+    t = v / u;
+  }
   if (r == 0.) return { 0., 1., 0. };
-  p = 0.25 * M_PI * p / r;
+  t *= M_PI * 0.25;
   double rr = r * sqrt(2. - r*r);
-  double x = cos(p) * rr, y = 1. - r*r, z = sin(p) * rr;
-  if (s) std::swap(x, z);
-  x = std::copysign(x, u);
-  z = std::copysign(z, v);
+  double x = cos(t) * rr, y = 1. - r*r, z = sin(t) * rr;
   return { x, y, z };
 }
 

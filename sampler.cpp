@@ -91,28 +91,8 @@ int discrete_uniform::sample() {
 }
 #endif
 
-/*
-triangle O - (1,Y) - (1,Y+dY) with Y = y/x
-gets mapped to
-triangle O - (cos t, sin t) - (cos (t + dt), sin (t + dt)) for some t
-
-equality of relative areas -> dY/8 = dt/2pi
-t = pi/4 Y = pi/4 y/x
-*/
-
 point2 disk_uniform(point2 const &urv) {
-  double x = 2. * urv[0] - 1., y = 2. * urv[1] - 1.;
-  if (x == 0 && y == 0) return { 0., 0. };
-  double r, t;
-  if (std::abs(y) > std::abs(x)) {
-    r = y;
-    t = 2. - x / y;
-  } else {
-    r = x;
-    t = y / x;
-  }
-  t *= M_PI * 0.25;
-  return { r * cos(t), r * sin(t) };
+  return Vector::to_disk(urv);
 }
 
 biased<vec> sphere_uniform::sample(point2 const &urv) const {
@@ -145,9 +125,9 @@ double hemisphere_uniform::pdf(vec const &v) const {
 /*
 z = sqrt(1 - (x² + y²)) with x,y ~ disk
 
-P(z >= Z) = P_disk(r <= sqrt(1 - Z²)) = 1 - Z²
-A(z >= Z) = int_(cos t >= Z) 2pi sin t dt = 2pi (1 - Z)
-p = dP/dA = dP/dZ / dA/dZ = Z/pi
+P(Z >= z) = P_dsk(R <= sqrt(1 - z²)) = 1 - z²
+A_sph(Z >= z) = int_(cos t >= z) 2pi sin t dt = 2pi (1 - z)
+p = dP/dA = dP/dz / dA/dz = z/pi
 */
 
 biased<vec> hemisphere_linear::sample(point2 const &urv) const {

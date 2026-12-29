@@ -83,10 +83,13 @@ inline vec cross(vec const &u, vec const &v) {
 
 point2 from_octahedron(vec const &dir);
 vec to_octahedron(point2 const &uv);
+
+// Area-preserving mapping
 point2 from_hemisphere(vec const &dir);
 vec to_hemisphere(point2 const &uv);
 point2 from_sphere(vec const &dir);
 vec to_sphere(point2 const &uv);
+point2 to_disk(point2 const &uv);
 
 }
 
