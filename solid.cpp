@@ -128,4 +128,54 @@ bool plane::inside(vec const &pos) const {
   return (pos | normal_) + dist <= 1e-10;
 }
 
+double simple_plane::distance(vec const &pos, vec const &dir, contact &, int) const {
+  if (dir[2] == 0) return pos[2] == 0 ? 0 : INFINITY;
+  double r = - pos[2] / dir[2];
+  return r < 0. ? INFINITY : r;
+}
+
+bool simple_plane::complete(contact &co, int) const {
+  co.normal = { 0., 0., 1. };
+  co.uv = { co.pos[0], co.pos[1] };
+  return true;
+}
+
+Box::box simple_plane::bounds(int, Transform::ptr t) const {
+  vec tn = t ? vec { t->mto[8], t->mto[9], t->mto[10] } : vec { 0., 0., 1. };
+  double td = t ? t->mto[11] : 0.;
+  Box::box b = Box::empty;
+  double d = Settings::max_depth;
+  for (int i = 0; i < 3; ++i) {
+    if (tn[i] == 0) continue;
+    for (int j = 0; j < 4; ++j) {
+      vec v { d, d, d };
+      v[i] = 0.;
+      if (j & 1) { v[(i + 1) % 3] = -d; }
+      if (j & 2) { v[(i + 2) % 3] = -d; }
+      v[i] = - ((v | tn) + td) / tn[i];
+      if (v[i] < -d) continue;
+      if (v[i] > d) continue;
+      b = Box::merge(b, v);
+    }
+  }
+  return b;
+}
+
+Box::box simple_plane::ibounds(Transform::ptr t) const {
+  Box::box b = simple_plane::bounds(0, t);
+  double d = Settings::max_depth;
+  for (int j = 0; j < 8; ++j) {
+    vec v;
+    for (int i = 0; i < 3; ++i) v[i] = j & (1 << i) ? d : -d;
+    vec w = t ? t->p_to_relative(v) : v;
+    if (w[2] > 0) continue;
+    b = Box::merge(b, v);
+  }
+  return b;
+}
+
+bool simple_plane::inside(vec const &pos) const {
+  return pos[2] <= 1e-10;
+}
+
 }

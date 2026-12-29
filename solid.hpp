@@ -70,6 +70,14 @@ struct plane: base {
   bool inside(vec const &pos) const;
 };
 
+struct simple_plane: base {
+  double distance(vec const &pos, vec const &dir, contact &, int) const;
+  bool complete(contact &co, int) const;
+  Box::box bounds(int, Transform::ptr t) const;
+  Box::box ibounds(Transform::ptr t) const;
+  bool inside(vec const &pos) const;
+};
+
 using ptr = base const *;
 
 }
