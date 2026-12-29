@@ -277,8 +277,8 @@ double halton::next() {
   prime const &p = primes[step % nb_primes];
   double is = 1. / p.p, f = 1.;
   uint32_t v = start;
-  uint64_t res = 0;
-  while (v) {
+  uint32_t res = 0;
+  while (f > 0x1.p-20) {
     uint32_t qq = ((uint64_t)v * p.m) >> 32;
     uint32_t q = (qq + ((v - qq) >> 1)) >> p.s;
     // assert(q == v / p.p);
