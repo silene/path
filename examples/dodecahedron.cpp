@@ -18,6 +18,13 @@ bool regularize = false;
 
 }
 
+/***
+ * The environment map is from Bernhard Vogel and was converted
+ * by Benedikt Bitterli:
+ * https://dativ.at/lightprobes/
+ * https://benedikt-bitterli.me/resources/
+ */
+
 // Werner, Glantschnig, Ambrosch-Draxl, JPCRD 2009
 Spectrum::sampled gold_n { {
   { 354.241, 1.8444 },
@@ -85,9 +92,7 @@ int main() {
     }
   }
   o1 = new Object::difference {
-    new Object::difference {
-      o1,
-      o2 },
+    new Object::difference { o1, o2 },
     new Object::transformed {
       o1,
       new Transform::transform(Transform::scale(0.9)) } };
