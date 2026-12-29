@@ -58,6 +58,16 @@ struct thin_refractive: base {
   biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
 };
 
+struct checker: base {
+  base const *mat1, *mat2;
+  double scale;
+  checker(base const *m1, base const *m2, double s);
+  bool parity(point2 const &) const;
+  sampled_spectrum bxdf(interaction const &pt, vec const &inc, sampled_wl const &wl) const;
+  double pdf(interaction const &pt, vec const &inc) const;
+  biased<ray> sample(interaction const &pt, sampled_wl const &wl, point2 const &) const;
+};
+
 using ptr = Material::base const *;
 
 }

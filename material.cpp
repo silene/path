@@ -171,4 +171,29 @@ biased<ray> thin_refractive::sample(interaction const &pt, sampled_wl const &wl,
   return { r, pdf };
 }
 
+checker::checker(base const *m1, base const *m2, double s)
+  : base(Solid, m1->has_bxdf && m2->has_bxdf, m1->has_pdf && m2->has_pdf)
+  , mat1(m1), mat2(m2), scale(s)
+{
+  assert(m1->kind == Solid && m2->kind == Solid);
+}
+
+bool checker::parity(point2 const &uv) const {
+  double c = std::floor(uv[0] * scale) + std::floor(uv[1] * scale);
+  if (std::abs(c) >= 0x1.p53) return false;
+  return 1 & (int)c;
+}
+
+sampled_spectrum checker::bxdf(interaction const &pt, vec const &inc, sampled_wl const &wl) const {
+  return (parity(pt.uv) ? mat1 : mat2)->bxdf(pt, inc, wl);
+}
+
+double checker::pdf(interaction const &pt, vec const &inc) const {
+  return (parity(pt.uv) ? mat1 : mat2)->pdf(pt, inc);
+}
+
+biased<ray> checker::sample(interaction const &pt, sampled_wl const &wl, point2 const &urv) const {
+  return (parity(pt.uv) ? mat1 : mat2)->sample(pt, wl, urv);
+}
+
 }
