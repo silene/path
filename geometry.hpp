@@ -88,8 +88,8 @@ using Vector::vec;
 
 struct contact {
   vec pos, normal; // in the local basis
-  point2 uv;
-  int data;
+  point2 uv; // local to the part
+  int data; // the part number
 };
 
 struct full_contact {

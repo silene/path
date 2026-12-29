@@ -11,9 +11,9 @@ struct simple: base {
   Material::ptr material;
   simple(Solid::ptr s, Material::ptr m)
     : solid(s), material(m) {}
-  double distance(vec const &p, vec const &d, Geometry::contact &co, int data) const;
-  bool validate(Geometry::contact &co, vec const &, int data) const
-  { return solid->complete(co, data); }
+  double distance(vec const &p, vec const &d, Geometry::contact &co, int data) const
+  { return solid->distance(p, d, co, data); }
+  bool validate(Geometry::contact &co, vec const &, int data) const;
   contact process(Geometry::contact const &, int) const;
   int subparts() const
   { return solid->subparts(); }

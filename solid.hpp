@@ -16,7 +16,7 @@ struct base {
   virtual double distance(vec const &, vec const &, contact &, int) const = 0;
   virtual bool complete(contact &, int) const = 0;
   virtual vec snormal(contact const &co) const { return co.normal; }
-  virtual point2 uv(contact const &) const { return { 0., 0. }; }
+  virtual point2 uv(contact const &co) const { return co.uv; }
   virtual int subparts() const { return 1; }
   virtual Box::box bounds(int, Transform::ptr) const = 0;
   virtual Box::box ibounds(Transform::ptr t) const { return bounds(0, t); }

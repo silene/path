@@ -4,10 +4,9 @@
 
 namespace Object {
 
-double simple::distance(vec const &p, vec const &d, Geometry::contact &co, int data) const {
-  double dd = solid->distance(p, d, co, data);
-  co.pos = p + dd * d;
-  return dd;
+bool simple::validate(Geometry::contact &co, vec const &pos, int data) const {
+  co.pos = pos;
+  return solid->complete(co, data);
 }
 
 contact simple::process(Geometry::contact const &co, int) const {
