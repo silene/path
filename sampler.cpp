@@ -154,7 +154,8 @@ biased<vec> hemisphere_linear::sample(point2 const &urv) const {
   vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
   Matrix::mat rot = Matrix::rotation_zy(u, uu);
   point2 xy = disk_uniform(urv);
-  double z = sqrt(1. - xy[0]*xy[0] - xy[1]*xy[1]);
+  double z = 1. - xy[0]*xy[0] - xy[1]*xy[1];
+  z = z > 0. ? sqrt(z) : 0.;
   return { rot * vec { xy[0], xy[1], z }, z * M_1_PI };
 }
 
