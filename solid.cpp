@@ -4,16 +4,23 @@
 
 namespace Solid {
 
+/*
+(pos + t * dir - c)² = r²
+t² dir² + 2t (dir|(pos - c)) + (pos - c)² - r² = 0
+note: dir² != 1 due to transformations
+*/
 double sphere::distance(vec const &pos, vec const &dir) const {
   vec p = pos - center;
   double b = dir | p;
   double c = (p | p) - radius * radius;
-  if (b >= 0 && c >= 0) return INFINITY;
-  double d = b * b - c;
+  if (b >= 0 && c >= 0) return INFINITY; // no positive root for a > 0
+  double a = dir | dir;
+  double d = b * b - a * c;
   if (d < 0) return INFINITY;
   d = sqrt(d);
   double t1 = -b + (b > 0 ? -d : d);
   double t2 = c / t1;
+  t1 /= a;
   if (t1 < 0 || (t2 >= 0 && t2 < t1)) t1 = t2;
   return t1 < 0 ? INFINITY : t1;
 }
@@ -24,9 +31,10 @@ bool sphere::complete(contact &co, int) const {
 }
 
 Box::box sphere::bounds(int, Transform::ptr t) const {
-  assert(t == NULL);
   vec r { radius, radius, radius };
-  return { center - r, center + r };
+  Box::box b { center - r, center + r };
+  if (t) b = t->b_of_relative(b);
+  return b;
 }
 
 bool sphere::inside(vec const &pos) const {
