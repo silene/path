@@ -22,12 +22,16 @@ bool regularize = false;
 namespace Scene {
 
 std::vector<Light::ptr> lights {
+/*
   new Light::directional {
     new Spectrum::blackbody { 2.2, 5500 },
     Vector::normalize({ -4., 4., -1. }) },
+*/
+  new Light::multidirectional {
+    new Spectrum::blackbody { 2.2, 5500 },
+    Vector::normalize({ -4., 4., -1. }), 6.794e-5 },
   new Light::uniform {
     new Spectrum::xyY { 0.2, 0.25, 0.3 } },
-    //new Spectrum::blackbody { 0.2, 6500 } },
 };
 
 /***

@@ -34,11 +34,6 @@ bool regularize = false;
 namespace Scene {
 
 std::vector<Light::ptr> lights {
-  /*
-  new Light::multidirectional {
-    new Spectrum::blackbody { 2.5, 5800 },
-    Vector::normalize({ 1., 2., -1. }), 4.65e-3 },
-  */
   new Light::environment { new Image::pfm("objs/envmap.pfm"), 0.4, 3.8 }
 };
 

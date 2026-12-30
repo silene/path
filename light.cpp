@@ -5,6 +5,16 @@
 #include "sampler.hpp"
 #include "solid.hpp"
 
+/*
+Lights are normalized so that the following sources produce a similar
+direct illumination:
+
+- a directional light with power P,
+- a multidirectional light (of tiny solid angle) with power P,
+- a spherical light (far away and of tiny solid angle) with power P R²,
+- a point light (far away) with power P R².
+*/
+
 namespace Light {
 
 point::point(Spectrum::ptr s, vec const &p)
@@ -59,8 +69,8 @@ sampled_spectrum directional::get_sp(vec const &, vec const &, sampled_wl const 
 }
 
 multidirectional::multidirectional(Spectrum::ptr s, vec const &d, double a)
-  : base(true, true, true), sp(s), dir(d), cmax(cos(a))
-  , inv_area(1 / (2 * M_PI * (1 - cmax)))
+  : base(true, true, true)
+  , sp(s), dir(d), cmax(1. - a / (2. * M_PI)), inv_area(1. / a)
 {}
 
 biased<ray> multidirectional::sample(vec const &, vec const &, point2 const &urv) const {
@@ -79,6 +89,7 @@ sampled_spectrum multidirectional::get_sp(vec const &, vec const &d, sampled_wl 
   return inv_area * sp->sample({}, wl);
 }
 
+// sa is purposely set to false, as direct illumination is usually not worth it
 uniform:: uniform(Spectrum::ptr s)
   : base(true, true, false), sp(s)
 {}
