@@ -174,13 +174,13 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
       (void)0;
     } else {
       // If the ray is semi-specular, the diffuse component of the
-      // material is unrelated to the current ray, so perform a
-      // partial illumination now (wrt the bxdf) and a full lighting
+      // material is unrelated to the current ray, so perform both a
+      // direct illumination now (wrt the bxdf) and a full lighting
       // next (wrt the ray).
       curr.already_illuminated = r.specular != Material::SemiSpecular;
-      auto [lr, pdf] = Light::lights.sample(curr.pt, sampler.next2());
+      auto [lr, lpdf] = Light::lights.sample(curr.pt, sampler.next2());
       auto &[l, r] = lr;
-      if ((r.dir | curr.pt.normal) <= 1e-10 || !pdf)
+      if ((r.dir | curr.pt.normal) <= 1e-10 || !lpdf)
         goto no_illumination;
       assert(l->samplable);
       sampled_spectrum sp = l->get_sp(curr.pt.pos, r.dir, wl);
@@ -194,15 +194,15 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
         if (me->light != l) goto no_illumination;
       }
       double w = 1.;
-      // In case of "plain" shadowing, any partial illumination is
+      // In case of "plain" shadowing, any direct illumination is
       // fully processed now and ignored during next iteration.
       // Same thing for lights without a pdf.
       if (Settings::shadows == Settings::Weighted && l->has_pdf) {
         assert(mat->has_pdf);
-        w = mis_weight(pdf, mat->pdf(curr.pt, r.dir));
+        w = mis_weight(lpdf, mat->pdf(curr.pt, r.dir));
       }
       sampled_spectrum isp = (r.dir | curr.pt.normal) * mat->bxdf(curr.pt, r.dir, wl);
-      color += (w / pdf) * fact * sp * isp;
+      color += (w / lpdf) * fact * sp * isp;
     }
     fact = (1 / pdf) * fact * r.sp;
     prev = curr;
@@ -211,6 +211,7 @@ sampled_spectrum path(Sampler::base &sampler, vec const &pos, vec const &dir, sa
     if (step < Settings::min_steps) continue;
     double mag = *std::max_element(fact.begin(), fact.end());
     assert(mag >= 0);
+    if (mag >= 1) { sampler.skip(1); continue; }
     if (mag <= sampler.next()) break;
     fact = (1 / mag) * fact;
   }
