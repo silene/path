@@ -22,20 +22,15 @@ inline vec &operator+=(vec &u, vec const &v) {
 }
 
 inline vec operator+(vec const &u, vec const &v) {
-  vec w(u);
-  return w += v;
+  return { u[0] + v[0], u[1] + v[1], u[2] + v[2] };
 }
 
 inline vec operator-(vec const &u, vec const &v) {
-  vec w;
-  for (int i = 0; i < 3; ++i) { w[i] = u[i] - v[i]; }
-  return w;
+  return { u[0] - v[0], u[1] - v[1], u[2] - v[2] };
 }
 
 inline vec operator-(vec const &u) {
-  vec w;
-  for (int i = 0; i < 3; ++i) { w[i] = -u[i]; }
-  return w;
+  return { -u[0], -u[1], -u[2] };
 }
 
 inline vec &operator*=(vec &u, double a) {
@@ -44,15 +39,11 @@ inline vec &operator*=(vec &u, double a) {
 }
 
 inline vec operator*(double a, vec const &u) {
-  vec w;
-  for (int i = 0; i < 3; ++i) { w[i] = a * u[i]; }
-  return w;
+  return { a * u[0], a * u[1], a * u[2] };
 }
 
 inline double operator|(vec const &u, vec const &v) {
-  double r = 0;
-  for (int i = 0; i < 3; ++i) { r += u[i] * v[i]; }
-  return r;
+  return u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 }
 
 inline double norm(vec const &u) {
@@ -68,18 +59,10 @@ inline vec mix(vec const &u, vec const &v, double k) {
 }
 
 inline vec operator*(vec const &u, vec const &v) {
-  vec w;
-  for (int i = 0; i < 3; ++i) { w[i] = u[i] * v[i]; }
-  return w;
+  return { u[0] * v[0], u[1] * v[1], u[2] * v[2] };
 }
 
-inline vec cross(vec const &u, vec const &v) {
-  vec w;
-  w[0] = u[1] * v[2] - u[2] * v[1];
-  w[1] = u[2] * v[0] - u[0] * v[2];
-  w[2] = u[0] * v[1] - u[1] * v[0];
-  return w;
-}
+vec cross(vec const &u, vec const &v);
 
 point2 from_octahedron(vec const &dir);
 vec to_octahedron(point2 const &uv);
@@ -112,6 +95,7 @@ mat diag(double a, double b, double c);
 mat transpose(mat const &m);
 mat rotation(vec const &v, double a);
 mat rotation_zy(vec const &z, vec const &y);
+mat basis(vec const &v);
 
 struct mat4: std::array<double, 16> {};
 

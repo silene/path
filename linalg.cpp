@@ -2,6 +2,14 @@
 
 namespace Vector {
 
+vec cross(vec const &u, vec const &v) {
+  vec w;
+  w[0] = u[1] * v[2] - u[2] * v[1];
+  w[1] = u[2] * v[0] - u[0] * v[2];
+  w[2] = u[0] * v[1] - u[1] * v[0];
+  return w;
+}
+
 point2 from_octahedron(vec const &dir) {
   vec d = (1. / (std::abs(dir[0]) + std::abs(dir[1]) + std::abs(dir[2]))) * dir;
   double u = d[0], v = d[2];
@@ -183,6 +191,19 @@ mat rotation_zy(vec const &z, vec const &y) {
   vec q = normalize(cross(y, p));
   vec r = normalize(cross(p, q));
   return { q[0], r[0], p[0], q[1], r[1], p[1], q[2], r[2], p[2] };
+}
+
+// (1 + s x² a) (s + y² a) - s b² = s + y² a + x² a + s x² y² a² - s x² y² a² = s - (x² + y²) / (s + z) = s - (s² - z²) / (s + z) = z
+// - s x y² a + s x (s + y² a) = x
+// - s x² y a + (1 + s x² a) y = y
+mat basis(vec const &v) {
+  double s = std::copysign(1., v[2]);
+  double a = -1. / (s + v[2]);
+  double b = v[0] * v[1] * a;
+  return {
+    1. + v[0] * v[0] * s * a,  b, v[0],
+    s * b, s + v[1] * v[1] * a, v[1],
+    -s * v[0], - v[1], v[2] };
 }
 
 mat4 operator*(mat4 const &m, mat4 const &n) {

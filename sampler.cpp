@@ -108,8 +108,7 @@ double sphere_uniform::pdf(vec const &) const {
 }
 
 biased<vec> hemisphere_uniform::sample(point2 const &urv) const {
-  vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
-  Matrix::mat rot = Matrix::rotation_zy(u, uu);
+  Matrix::mat rot = Matrix::basis(u);
   double z = urv[0];
   double r = sqrt(1. - z * z);
   double t = 2. * M_PI * urv[1];
@@ -131,8 +130,7 @@ p = dP/dA = dP/dz / dA/dz = z/pi
 */
 
 biased<vec> hemisphere_linear::sample(point2 const &urv) const {
-  vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
-  Matrix::mat rot = Matrix::rotation_zy(u, uu);
+  Matrix::mat rot = Matrix::basis(u);
   point2 xy = disk_uniform(urv);
   double z = 1. - xy[0]*xy[0] - xy[1]*xy[1];
   z = z > 0. ? sqrt(z) : 0.;
@@ -179,8 +177,7 @@ A(z >= Z) = int_(cos t >= Z) 2pi sin t dt = 2pi (1 - Z)
 p = dP/dA = dP/dZ / dA/dZ = 1 / (2pi (1 - cmax))
 */
 biased<vec> cone_uniform::sample(point2 const &urv) const {
-  vec uu = std::abs(u[0]) < 0.5 ? vec { 1., 0., 0. } : vec { 0., 1., 0. };
-  Matrix::mat rot = Matrix::rotation_zy(u, uu);
+  Matrix::mat rot = Matrix::basis(u);
   double z = 1. + urv[0] * (cmax - 1.);
   double r = sqrt(1. - z * z);
   double t = 2. * M_PI * urv[1];
