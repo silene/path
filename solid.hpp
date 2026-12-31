@@ -36,12 +36,11 @@ struct sphere: samplable {
   sphere(vec const &c, double r)
     : center(c), radius(r) {}
 
-  double distance(vec const &pos, vec const &dir) const;
-
   double distance(vec const &pos, vec const &dir, contact &, int) const {
     return distance(pos, dir);
   }
 
+  double distance(vec const &pos, vec const &dir) const;
   bool complete(contact &co, int) const;
   Box::box bounds(int, Transform::ptr t) const;
   bool inside(vec const &pos) const;
@@ -50,16 +49,23 @@ struct sphere: samplable {
   virtual double pdf(vec const &, vec const &) const;
 };
 
-struct cylinder: base {
+struct cylinder: samplable {
   vec basis, axis;
   double radius;
   cylinder(vec const &b, vec const &a, double r)
     : basis(b), axis(a), radius(r) {}
 
-  double distance(vec const &pos, vec const &dir, contact &, int) const;
+  double distance(vec const &pos, vec const &dir, contact &, int) const {
+    return distance(pos, dir);
+  }
+
+  double distance(vec const &pos, vec const &dir) const;
   bool complete(contact &co, int) const;
   Box::box bounds(int, Transform::ptr t) const;
   bool inside(vec const &pos) const;
+  double light_area() const;
+  biased<Light::ray> sample(vec const &, point2 const &) const;
+  virtual double pdf(vec const &, vec const &) const;
 };
 
 struct plane: base {

@@ -69,7 +69,7 @@ double sphere::pdf(vec const &pos, vec const &dir) const {
 (pos + t dir - basis - f * axis)² = r² && f = ((pos + t dir - basis) | axis) / axis² in [0,1]
 t² (dir - (dir|axis) / axis² axis)² + 2 t ... + (pos - basis - ((pos - basis) | axis) / axis² axis)² - r² = 0
 */
-double cylinder::distance(vec const &pos, vec const &dir, contact &, int) const {
+double cylinder::distance(vec const &pos, vec const &dir) const {
   vec p = pos - basis;
   double ia2 = 1 / (axis | axis);
   vec q = p - (p | axis) * ia2 * axis;
@@ -118,6 +118,35 @@ bool cylinder::inside(vec const &pos) const {
   if (f < 0 || f > 1) return false;
   p = p - f * axis;
   return (p | p) - radius * radius <= 1e-10;
+}
+
+double cylinder::light_area() const {
+  return norm(axis) * radius;
+}
+
+biased<Light::ray> cylinder::sample(vec const &pos, point2 const &urv) const {
+  Matrix::mat rot = Matrix::basis(axis);
+  double l = norm(axis), pi2 = 2. * M_PI;
+  double c = cos(pi2 * urv[0]), s = sin(pi2 * urv[0]);
+  vec dir { radius * c, radius * s, l * urv[1] };
+  dir = basis + rot * dir - pos;
+  double pdf = 1. / (pi2 * radius * l);
+  double d2 = dir | dir, d = sqrt(d2);
+  dir *= 1. / d;
+  c = (rot * vec { c, s, 0. }) | dir;
+  if (c >= 0.) return { {}, 0. };
+  return { { dir, d }, - pdf * d2 / c };
+}
+
+double cylinder::pdf(vec const &pos, vec const &dir) const {
+  double d = distance(pos, dir);
+  if (d == INFINITY) return 0.;
+  vec p = pos + d * dir - basis;
+  double l2 = axis | axis, f = (p | axis) / l2;
+  vec n = normalize(p - f * axis);
+  double c = n | dir;
+  if (c >= 0.) return 0.;
+  return - d * d / (2. * M_PI * sqrt(l2) * radius * c);
 }
 
 double plane::distance(vec const &pos, vec const &dir, contact &, int) const {
