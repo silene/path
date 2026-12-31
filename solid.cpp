@@ -42,21 +42,26 @@ bool sphere::inside(vec const &pos) const {
   return (p | p) - radius * radius <= 1e-10;
 }
 
+/*
+(pos + t dir - basis - f * axis)² = r² && f = ((pos + t dir - basis) | axis) / axis² in [0,1]
+t² (dir - (dir|axis) / axis² axis)² + 2 t ... + (pos - basis - ((pos - basis) | axis) / axis² axis)² - r² = 0
+*/
 double cylinder::distance(vec const &pos, vec const &dir, contact &, int) const {
   vec p = pos - basis;
   double ia2 = 1 / (axis | axis);
   vec q = p - (p | axis) * ia2 * axis;
   vec r = dir - (dir | axis) * ia2 * axis;
-  double a = (r | r);
   double b = (q | r);
   double c = (q | q) - radius * radius;
-  if (b >= 0 && c >= 0) return INFINITY;
+  if (b >= 0 && c >= 0) return INFINITY; // no positive roots for a > 0
+  double a = (r | r);
   double d = b * b - a * c;
   if (d < 0) return INFINITY;
   d = sqrt(d);
-  double t1 = (-b + (b > 0 ? -d : d)) / a;
-  double t2 = a * c / t1;
-  if (t1 < 0 || (t2 >= 0 && t2 < t1)) t1 = t2;
+  double t1 = -b + (b > 0 ? -d : d);
+  double t2 = c / t1;
+  t1 /= a;
+  if (t1 < 0 || (t2 >= 0 && t2 < t1)) std::swap(t1, t2);
   if (t1 < 0) return INFINITY;
   double f = ((p + t1 * dir) | axis) * ia2;
   if (f >= 0 && f <= 1) return t1;
@@ -74,12 +79,14 @@ bool cylinder::complete(contact &co, int) const {
 }
 
 Box::box cylinder::bounds(int, Transform::ptr t) const {
-  assert(t == NULL);
   vec r { radius, radius, radius };
-  Box::box b = Box::merge(basis - r, basis + r);
-  b = Box::merge(b, basis + axis - r);
-  b = Box::merge(b, basis + axis + r);
-  return b;
+  Box::box b1 = Box::merge(basis - r, basis + r);
+  Box::box b2 = Box::merge(basis + axis - r, basis + axis + r);
+  if (t) {
+    b1 = t->b_of_relative(b1);
+    b2 = t->b_of_relative(b2);
+  }
+  return Box::merge(b1, b2);
 }
 
 bool cylinder::inside(vec const &pos) const {
