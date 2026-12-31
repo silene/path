@@ -22,8 +22,8 @@ void merge(debug const &d) {
 void dump() {
   int64_t samples = Debug::samples.load(), rays = Debug::rays.load(), irays = Debug::irays.load(), boxes = Debug::boxes.load(), solids = Debug::solids.load();
   std::cout << "Samples: " << samples << " (" << (double)samples / pixels << " per pixel)\n"
-    "Bounces: " << rays - samples << " (" << (double)(rays - samples) / samples << " per samples)\n"
-    "Shadows: " << irays << " (" << (double)irays / samples << " per samples)\n"
+    "Bounces: " << rays - samples << " (" << (double)(rays - samples) / samples << " per sample)\n"
+    "Shadows: " << irays << " (" << (double)irays / samples << " per sample)\n"
     "Bound tests: " << boxes << " (" << (double)boxes / (rays + irays) << " per ray)\n"
     "Geometry tests: " << solids << " (" << (double)solids / (rays + irays) << " per ray)\n";
 }
