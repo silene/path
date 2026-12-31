@@ -77,6 +77,7 @@ struct sampled: base {
   typedef std::vector<std::pair<double,double>> samples_t;
   samples_t samples;
   sampled(samples_t const &s);
+  sampled(double s, char const *n, int c = 1);
   sampled_spectrum sample(point2 const &, sampled_wl const &wl) const;
 };
 

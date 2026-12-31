@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <fstream>
+#include <sstream>
 
 #include "color.hpp"
 
@@ -106,7 +108,33 @@ sampled_spectrum blackbody::sample(point2 const &, sampled_wl const &l) const {
 }
 
 sampled::sampled(samples_t const &s): samples(s) {
-  assert(s.size() != 0);
+  assert(!s.empty());
+}
+
+sampled::sampled(double s, char const *name, int column) {
+  // Assumption: a CSV file with wavelengths in column-0, as available from the CIE.
+  std::ifstream file(name);
+  double m = 0.;
+  for (std::string line; std::getline(file, line); ) {
+    std::istringstream l(line);
+    char c;
+    double wl, p;
+    l >> wl >> c;
+    assert(c == ',');
+    for (int j = 1; j < column; ++j) {
+      double f;
+      l >> f >> c;
+      assert(c == ',');
+    }
+    l >> p;
+    samples.push_back({ wl, p });
+    if (p > m) m = p;
+  }
+  assert(!samples.empty());
+  m = s / m;
+  for (auto &sp: samples) {
+    sp.second *= m;
+  }
 }
 
 sampled_spectrum sampled::sample(point2 const &, sampled_wl const &wl) const {
