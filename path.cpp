@@ -88,9 +88,9 @@ std::vector<Light::ptr> surrounding_lights;
 void prepare_lights() {
   for (Light::ptr p: Scene::lights) {
     if (p->surrounding) surrounding_lights.push_back(p);
-    Light::spherical const *l = dynamic_cast<Light::spherical const *>(p);
+    Light::shaped const *l = dynamic_cast<Light::shaped const *>(p);
     if (!l) continue;
-    Scene::objects.push_back(new Object::simple { l->sph, new Material::emissive(l) });
+    Scene::objects.push_back(new Object::simple { l->sol, new Material::emissive(l) });
   }
   // Uniform lights are better left out of sampling.
   Scene::lights.erase(

@@ -166,30 +166,21 @@ sampled_spectrum environment::get_sp(vec const &, vec const &dir, sampled_wl con
   return strength * fromXYZ(c, wl);
 }
 
-spherical::spherical(Spectrum::ptr s, vec const &c, double r)
+shaped::shaped(Spectrum::ptr s, Solid::samplable const *so)
   : base(true, false, true), sp(s)
-  , sph(new Solid::sphere(c, r))
-  , strength(M_1_PI / (r * r))
+  , sol(so)
+  , strength(1. / so->light_area())
 {}
 
-biased<ray> spherical::sample(vec const &pos, vec const &, point2 const &urv) const {
-  vec v = sph->center - pos;
-  double cmax = sqrt(1 - sph->radius * sph->radius / (v | v));
-  v = normalize(v);
-  Sampler::cone_uniform s(v, cmax);
-  auto [dir,p] = s.sample(urv);
-  return { { dir, sph->distance(pos, dir) }, p };
+biased<ray> shaped::sample(vec const &pos, vec const &, point2 const &urv) const {
+  return sol->sample(pos, urv);
 }
 
-double spherical::pdf(vec const &pos, vec const &, vec const &d) const {
-  vec v = sph->center - pos;
-  double cmax = sqrt(1 - sph->radius * sph->radius / (v | v));
-  v = normalize(v);
-  Sampler::cone_uniform s(v, cmax);
-  return s.pdf(d);
+double shaped::pdf(vec const &pos, vec const &, vec const &dir) const {
+  return sol->pdf(pos, dir);
 }
 
-sampled_spectrum spherical::get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const {
+sampled_spectrum shaped::get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const {
   return strength * sp->sample({}, wl);
 }
 

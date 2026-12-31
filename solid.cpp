@@ -42,6 +42,29 @@ bool sphere::inside(vec const &pos) const {
   return (p | p) - radius * radius <= 1e-10;
 }
 
+double sphere::light_area() const {
+  return M_PI * (radius * radius);
+}
+
+biased<Light::ray> sphere::sample(vec const &pos, point2 const &urv) const {
+  vec v = center - pos;
+  double v2 = v | v;
+  double cmax = sqrt(1 - radius * radius / v2);
+  v *= 1. / sqrt(v2);
+  Sampler::cone_uniform s(v, cmax);
+  auto [dir,p] = s.sample(urv);
+  return { { dir, distance(pos, dir) }, p };
+}
+
+double sphere::pdf(vec const &pos, vec const &dir) const {
+  vec v = center - pos;
+  double v2 = v | v;
+  double cmax = sqrt(1 - radius * radius / v2);
+  v *= 1. / sqrt(v2);
+  Sampler::cone_uniform s(v, cmax);
+  return s.pdf(dir);
+}
+
 /*
 (pos + t dir - basis - f * axis)² = r² && f = ((pos + t dir - basis) | axis) / axis² in [0,1]
 t² (dir - (dir|axis) / axis² axis)² + 2 t ... + (pos - basis - ((pos - basis) | axis) / axis² axis)² - r² = 0

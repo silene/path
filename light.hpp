@@ -66,12 +66,12 @@ struct environment: base {
   sampled_spectrum get_sp(vec const &, vec const &dir, sampled_wl const &wl) const;
 };
 
-struct spherical: base {
+struct shaped: base {
   Spectrum::ptr sp;
-  Solid::sphere *sph;
+  Solid::samplable const *sol;
   double strength;
 
-  spherical(Spectrum::ptr s, vec const &c, double r);
+  shaped(Spectrum::ptr sp, Solid::samplable const *so);
   biased<ray> sample(vec const &pos, vec const &, point2 const &) const;
   double pdf(vec const &pos, vec const &, vec const &d) const;
   sampled_spectrum get_sp(vec const &pos, vec const &dir, sampled_wl const &wl) const;

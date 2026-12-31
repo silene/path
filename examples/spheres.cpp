@@ -66,9 +66,9 @@ Spectrum::sampled silver_k { {
 namespace Scene {
 
 std::vector<Light::ptr> lights {
-  new Light::spherical {
+  new Light::shaped {
     new Spectrum::blackbody { 9.5, 4300 },
-    { 2.2, 2., -2.2 }, 0.4 },
+    new Solid::sphere { { 2.2, 2., -2.2 }, 0.4 } },
   new Light::uniform {
     new Spectrum::blackbody { 0.15, 6500 } },
 };

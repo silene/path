@@ -24,7 +24,13 @@ struct base {
   virtual ~base() = default;
 };
 
-struct sphere: base {
+struct samplable: base {
+  virtual double light_area() const = 0;
+  virtual biased<Light::ray> sample(vec const &, point2 const &) const = 0;
+  virtual double pdf(vec const &, vec const &) const = 0;
+};
+
+struct sphere: samplable {
   vec center;
   double radius;
   sphere(vec const &c, double r)
@@ -39,6 +45,9 @@ struct sphere: base {
   bool complete(contact &co, int) const;
   Box::box bounds(int, Transform::ptr t) const;
   bool inside(vec const &pos) const;
+  double light_area() const;
+  biased<Light::ray> sample(vec const &, point2 const &) const;
+  virtual double pdf(vec const &, vec const &) const;
 };
 
 struct cylinder: base {
